@@ -150,3 +150,18 @@ PREVIOUSLY ON의 기술 의사결정 기록. 각 항목에 결정 주체를 표�
 - **Reason**: hook은 사람과 Claude 모두에게 강제되고, 스킬은 Claude의 판단 기준을 제공한다. husky는 Git 저장소가 아닌 환경(배포 빌드 등)에서 설치가 실패하지 않고 `HUSKY=0`으로 끌 수 있으며, 리뷰어에게 익숙하다.
 - **Trade-off**: `--staged`는 스테이징된 파일의 **작업 트리 내용**을 검사하므로, 일부만 스테이징한 파일은 아직 스테이징하지 않은 부분까지 검사된다. hook은 `git commit --no-verify`로 우회할 수 있으므로 최종 보증은 CI(추후)가 맡는다.
 - **Verification**: 성공. commit-msg는 16개 경우(허용 8, 거부 6, 주석 줄과 본문 포함 2) 모두 기대한 결과가 나왔다. pre-commit은 임시 index(`GIT_INDEX_FILE`)로 검증했다: 스테이징 없음과 정상 파일은 exit 0, 오류 파일(unused, any, 포맷)은 exit 1. 실제 커밋은 만들지 않았다.
+
+## D-16. 최종 제품 명세 반영과 개발 순서 변경 [사용자 확정]
+
+- **Context**: 기능명세서 v3.0(MVP Final), Screen Flow, Figma 최종 디자인이 확정되었다. 기존 문서는 동의 모달, 수동 스크롤 기본, 기능 우선 개발 순서를 전제로 했다.
+- **Decision**
+  - 문서 기준: 제품 기능·동작은 기능명세서, 시각·레이아웃·화면 상태·인터랙션은 Figma, 지속 규칙은 CLAUDE.md, 스택·구현 현황·실행 방법은 실제 저장소. 기능명세서와 Figma가 충돌하면 임의로 정하지 않고 보고한다.
+  - 첫 대조에서 나온 불일치는 사용자가 **Figma를 기준**으로 확정했고, 기능명세서를 Figma에 맞게 고쳤다(DEVELOPMENT_LOG Phase 01-4).
+  - 별도 AI 전송 동의 모달·체크박스를 두지 않고 생성 버튼 아래에서 Google Gemini 전달 사실을 안내한다(Figma 문구 채택). 실제 이용 환경의 동의·데이터 처리 요건이 충족되지 않으면 실제 대화를 외부 AI에 보내지 않는다.
+  - 자동 스크롤 수집을 기본 구현 목표로 한다. 기술 안정성과 이용정책상 허용 여부는 Phase 03에서 검증한다.
+  - 다크 테마 기본, 테마 전환 없음. UI는 Phase 02에서 Mock Data로 먼저 마크업한다.
+  - 개발 순서: 01 Initialization → 02 UI Markup & Component → 03 Zeta Integration & Collection → 04 Gemini & Server Integration → 05 Feature Integration → 06 QA & UI Refinement → 07 Submission. 서버 배포는 핵심 기능 이후 필요 시 별도로 한다.
+  - 저장·조회 기능은 안전한 로컬 기록 보호 정책이 검증되기 전에는 실제 사용자에게 활성화하지 않는다(D-11 유지). Locked 전용 화면을 빼도 이 정책은 유지한다.
+- **Reason**: 화면과 상태를 먼저 확정하면 Phase 03~05의 실제 연동이 정해진 UI 상태(로딩, 오류, 저장 불가 등)에 맞춰 진행된다.
+- **Trade-off**: UI가 실제 데이터보다 먼저 만들어지므로 Mock Data가 Shared Schema와 어긋나지 않게 관리해야 한다. 자동 스크롤 수집이 이용정책이나 안정성 문제로 불가능하면 Phase 03에서 제품 흐름을 다시 결정해야 한다.
+- **Verification**: 문서 변경만 했다. 코드에는 반영하지 않았다(Phase 02 이후).
