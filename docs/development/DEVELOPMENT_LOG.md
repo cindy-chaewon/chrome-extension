@@ -344,3 +344,27 @@
   - 상호작용: `role="alertdialog"`·`aria-labelledby`·`aria-describedby` 연결, 처음 포커스 취소, Tab 포커스 가둠, ESC·바깥 클릭·취소로 닫힘, 닫힌 뒤 삭제하기 버튼으로 포커스 복귀, M-02 확인 시 삭제 Toast, 미저장 S-06 뒤로가기 → M-03 / 저장 완료 S-06 뒤로가기 → 모달 없음: 성공.
   - 실제 Chrome Side Panel 화면: 미검증(사용자 확인 필요).
 - **Phase 05로 넘긴 것 (M-02 노트)**: 삭제 처리 중 중복 실행 방지, 삭제 실패 시 기존 기록 유지 + 오류 안내(문구 Figma에 없음), 마지막 기록 삭제 시 S-03 Empty.
+
+## Phase 02-9. 마크업 5단계: 메인 공통 + S-03 저장한 이야기 — 2026-12-04
+
+- **Figma 확인 (원격 Figma MCP)**: S-02-A(19:120, 공통 영역만), S-03-A~D(19:309, 19:361, 19:394, 19:425)와 노트.
+- **shadcn 추가** (`pnpm dlx shadcn@4.24.0 add tabs skeleton`): 이번에도 `cn` npm 패키지가 추가되어 제거하고 import를 `@/lib/utils`로 바꿨다.
+- **수행**
+  - `components/ui/tabs.tsx`: Figma 밑줄형 탭 한 가지로 다시 작성(아래 border/subtle, 위아래 10px, 비활성 body/md text/tertiary, 활성 body/md-strong + brand 2px 밑줄). 쓰지 않는 variant·세로 방향·dark 보정 클래스는 뺐다.
+  - `components/ui/skeleton.tsx`: bg/muted, radius/sm. 움직임 줄이기 설정이면 깜박이지 않음(`motion-safe:animate-pulse`), 보조기술에서 숨김.
+  - `features/home/home-layout.tsx`: S-02·S-03 공통 화면 — 로고 헤더, 현재 플레이 중인 플롯 카드(제목 없으면 '현재 채팅방'), 탭(만들기 / 저장한 이야기 N), 탭 본문, 하단 액션 자리. 본문 좌우 16·상하 20·간격 16. 탭 전환은 화면 전환(S-02 ↔ S-03)으로 처리한다.
+  - `features/saved/saved-recap-card.tsx`: 카드 전체가 S-07로 가는 버튼. 범위(caption-strong 보라) → 제목(title/sm) → 소개(한눈에 보기, 2줄 말줄임) → "N월 N일 저장" + ChevronRight. 에피소드 번호 없음(S-03-A 노트).
+  - `features/saved/saved-recap-list-view.tsx`: 목록(저장한 이야기 N개) / 빈 상태(BookmarkPlus, 지난 이야기 만들기 → S-02) / 조회 실패(CloudOff, 다시 시도하기) / 불러오는 중(문구 `role="status"` + Skeleton 카드 3개). 빈 상태·실패는 S-01과 같은 `StatusView`를 쓴다.
+  - 탭 숫자: 저장한 이야기가 1개 이상일 때만 붙인다(Figma S-03-B 빈 상태는 숫자 없음). S-02 화면 상태(`HOME_CREATE`)에 `savedCount`를 추가했다. S-03은 목록을 불러온 경우에만 개수를 안다.
+  - `ScreenActions`에 selectHomeTab·openSavedRecap·retryLoadSavedRecaps 추가. 개발 메뉴는 탭 → S-02:all / S-03:list, 카드 → S-07:detail Mock으로 바꿔 보여 준다. S-02 본문은 6단계에서 만든다.
+- **검증**
+  - `pnpm validate`: 성공(shared 98, server 5, extension 49 테스트). 프로덕션 빌드에 개발 메뉴·Mock 문자열 없음: 성공.
+  - headless Chrome(CDP, 360×720)에서 S-03-A~D와 S-02 공통 영역을 Figma와 비교: 본문 여백·간격, 현재 플롯 카드(안쪽 12·16), 탭 높이 44px·밑줄 2px brand·활성/비활성 글꼴, 카드(안쪽 16, radius 14), 빈 상태·실패 아이콘과 문구, Skeleton 카드: 성공.
+  - 상호작용: 탭 `role="tab"`·`aria-selected`, 마우스 클릭과 좌우 화살표로 S-02 ↔ S-03 전환, 전환 후에도 탭에 포커스 유지, 카드 클릭 → S-07: 성공.
+  - 실제 Chrome Side Panel 화면: 미검증(사용자 확인 필요).
+- **Figma 안에서 서로 다른 부분 (보고)**
+  - 현재 플롯 카드 라벨이 S-02 "현재 플레이 중인 **플롯**", S-03 "현재 플레이 중인 **이야기**"로 다르다. 공통 컴포넌트라 기능명세서 F-09("현재 플레이 중인 플롯")와 S-02를 따라 "플롯"으로 통일했다(사용자 확인 필요).
+  - S-03-C(조회 실패)의 탭이 "저장한 이야기 3"이다. 목록을 못 불러오면 개수를 알 수 없어 숫자 없이 표시했다.
+  - S-03-D Skeleton 두 번째 카드의 가운데 막대만 높이가 14px(나머지 10px)라 10px로 맞췄다.
+- **버튼 커서** (사용자 요청): Tailwind v4는 버튼 기본 커서가 화살표라, `globals.css` base 레이어에 비활성이 아닌 `button`·`[role="button"]`은 손가락 커서로 지정했다(shadcn v4 안내). 카드·탭·일반 버튼·모달 버튼은 pointer, 비활성 버튼(저장할 수 없음·저장 중)은 default인 것을 headless Chrome에서 확인했다.
+- **미정 (Figma에 없음)**: 카드 마우스 오버 모양(테두리를 input 색으로 약간 밝게), 많아지면 추가 불러오기(S-03-A 노트, 방식 미정 → Phase 05에서 저장 개수 기준으로 결정).
