@@ -15,15 +15,15 @@ export const GENERATION_PROGRESS_MESSAGES = [
 
 /**
  * S-06 저장 상태.
- * - STORAGE_FULL: chrome.storage.local 용량 부족 (S-06-D)
- * - PROTECTION_NOT_READY: 안전한 기록 보호 조건을 검증하기 전이라 저장을 막아 둔 상태 (CLAUDE.md Product Rules)
+ * - UNAVAILABLE STORAGE_FULL: chrome.storage.local 용량 부족 (S-06-D)
+ * 과제 범위에서는 기록 보호 조건으로 저장을 막지 않는다 (DECISIONS D-22).
  */
 export type SaveState =
   | { status: 'IDLE' }
   | { status: 'SAVING' }
   | { status: 'SAVED' }
   | { status: 'FAILED' }
-  | { status: 'UNAVAILABLE'; reason: 'STORAGE_FULL' | 'PROTECTION_NOT_READY' };
+  | { status: 'UNAVAILABLE'; reason: 'STORAGE_FULL' };
 
 /** S-03 저장한 이야기 목록 상태 */
 export type SavedListState =

@@ -1,12 +1,23 @@
 import { AppHeader } from '@/components/common/app-header';
 import { PanelLayout } from '@/components/common/panel-layout';
 import { EntryStatusView } from '@/features/entry/entry-status-view';
+import { GeneratedRecapActions, SavedRecapActions } from '@/features/recap/recap-action-bar';
+import { RecapContentView } from '@/features/recap/recap-content';
+import { SaveUnavailableBanner } from '@/features/recap/save-unavailable-banner';
 import type { Screen } from './screen';
 
 /** 화면에서 일어나는 사용자 동작. 실제 동작 연결은 Phase 03·05에서 한다. */
 export interface ScreenActions {
   back: () => void;
   retryRoomDetection: () => void;
+  /** S-06 저장하기 · 저장 다시 시도 */
+  saveRecap: () => void;
+  /** S-06 저장 후 보러 가기 (→ S-03) */
+  viewSavedRecaps: () => void;
+  /** S-06·S-07 이야기 전체 복사 */
+  copyRecap: () => void;
+  /** S-07 삭제하기 (→ M-02) */
+  requestDelete: () => void;
 }
 
 interface ScreenViewProps {
@@ -42,17 +53,39 @@ export function ScreenView({ screen, actions }: ScreenViewProps) {
     case 'RESULT':
       return (
         <PanelLayout
-          header={<AppHeader variant="back" title="지난 이야기" onBack={actions.back} />}
+          header={
+            <>
+              <AppHeader variant="back" title="지난 이야기" onBack={actions.back} />
+              {screen.save.status === 'UNAVAILABLE' && (
+                <SaveUnavailableBanner reason={screen.save.reason} />
+              )}
+            </>
+          }
+          footer={
+            <GeneratedRecapActions
+              save={screen.save}
+              onSave={actions.saveRecap}
+              onViewSaved={actions.viewSavedRecaps}
+              onCopy={actions.copyRecap}
+            />
+          }
         >
-          <NotImplemented screen={screen} />
+          <RecapContentView
+            recap={screen.recap}
+            dateLabel={{ kind: 'created', at: screen.recap.createdAt }}
+          />
         </PanelLayout>
       );
     case 'SAVED_DETAIL':
       return (
         <PanelLayout
           header={<AppHeader variant="back" title="저장한 이야기" onBack={actions.back} />}
+          footer={<SavedRecapActions onCopy={actions.copyRecap} onDelete={actions.requestDelete} />}
         >
-          <NotImplemented screen={screen} />
+          <RecapContentView
+            recap={screen.recap}
+            dateLabel={{ kind: 'saved', at: screen.recap.savedAt }}
+          />
         </PanelLayout>
       );
   }

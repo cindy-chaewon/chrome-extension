@@ -14,7 +14,12 @@ import {
   singleDayCovered,
   singleDayRange,
 } from './ranges';
-import { fullContent, noOptionalContent, unfinishedOnlyContent } from './recap-content';
+import {
+  fullContent,
+  longTextContent,
+  noOptionalContent,
+  unfinishedOnlyContent,
+} from './recap-content';
 
 /**
  * 생성·저장한 이야기 Mock (개발·테스트 전용). Figma S-03·S-06 예시를 바탕으로 한 가상 데이터.
@@ -45,6 +50,18 @@ export const generatedRecapMinimal: GeneratedRecap = GeneratedRecapSchema.parse(
   coveredPeriod: allCoveredWithoutEndDate,
   createdAt: '2026-12-04T03:00:00Z',
   content: noOptionalContent,
+  schemaVersion: RECAP_SCHEMA_VERSION,
+});
+
+/** S-06 긴 제목·긴 본문·최대 개수 (하루 범위) */
+export const generatedRecapLongText: GeneratedRecap = GeneratedRecapSchema.parse({
+  id: '9e2a4c6b-8d1f-4b3a-a5c7-e9f1b3d5a7c9',
+  roomId: MOCK_ROOM_ID,
+  plotTitle: MOCK_PLOT_TITLE,
+  requestedRange: singleDayRange,
+  coveredPeriod: singleDayCovered,
+  createdAt: '2026-12-04T03:00:00Z',
+  content: longTextContent,
   schemaVersion: RECAP_SCHEMA_VERSION,
 });
 

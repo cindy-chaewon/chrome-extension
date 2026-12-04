@@ -1,4 +1,5 @@
 import { lazy, Suspense } from 'react';
+import { Toaster } from '@/components/ui/sonner';
 import type { Screen } from '@/features/navigation/screen';
 import { type ScreenActions, ScreenView } from '@/features/navigation/screen-view';
 
@@ -17,6 +18,10 @@ const INITIAL_SCREEN: Screen = { id: 'ENTRY', room: { status: 'DETECTING' } };
 const pendingActions: ScreenActions = {
   back: () => undefined,
   retryRoomDetection: () => undefined,
+  saveRecap: () => undefined,
+  viewSavedRecaps: () => undefined,
+  copyRecap: () => undefined,
+  requestDelete: () => undefined,
 };
 
 export default function App() {
@@ -29,6 +34,7 @@ export default function App() {
       ) : (
         <ScreenView screen={INITIAL_SCREEN} actions={pendingActions} />
       )}
+      <Toaster />
     </div>
   );
 }

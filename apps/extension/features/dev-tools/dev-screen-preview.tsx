@@ -3,6 +3,8 @@ import { AppHeader } from '@/components/common/app-header';
 import { PanelLayout } from '@/components/common/panel-layout';
 import { Button } from '@/components/ui/button';
 import { type ScreenActions, ScreenView } from '@/features/navigation/screen-view';
+import { RECAP_TOAST } from '@/features/recap/recap-messages';
+import { showToast } from '@/lib/toast';
 import { screenCatalog } from '@/mocks/screen-catalog';
 import { ServerHealthCheck } from './server-health-check';
 
@@ -14,10 +16,14 @@ const allItems = screenCatalog.flatMap((group) => group.items);
 const BUTTON_GALLERY = 'dev:buttons';
 const LAYOUT_CHECK = 'dev:layout';
 
-/** Mock 화면에서는 동작을 연결하지 않는다 */
+/** Mock 화면에서는 화면 전환을 연결하지 않는다. Toast만 실제 문구로 띄워 위치·모양을 확인한다. */
 const noopActions: ScreenActions = {
   back: () => undefined,
   retryRoomDetection: () => undefined,
+  saveRecap: () => showToast(RECAP_TOAST.saved),
+  viewSavedRecaps: () => undefined,
+  copyRecap: () => showToast(RECAP_TOAST.copied),
+  requestDelete: () => undefined,
 };
 
 export default function DevScreenPreview() {

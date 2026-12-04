@@ -3,7 +3,13 @@ import type { Screen } from '@/features/navigation/screen';
 import type { RangeSelection, RangeSelectionErrorCode } from '@/features/range/range-selection';
 import type { RecapError } from '@/features/recap/recap-error';
 import { allRange, customRange } from './ranges';
-import { generatedRecap, generatedRecapMinimal, savedRecapDetail, savedRecaps } from './recaps';
+import {
+  generatedRecap,
+  generatedRecapLongText,
+  generatedRecapMinimal,
+  savedRecapDetail,
+  savedRecaps,
+} from './recaps';
 import { entryRoomContexts, roomReady, roomReadyDateUnavailable } from './room-context';
 
 /**
@@ -106,6 +112,13 @@ export const resultScreens = {
     save: { status: 'IDLE' },
     dialog: null,
   },
+  /** 긴 제목·긴 본문·최대 개수 + 하루 범위 */
+  longText: {
+    id: 'RESULT',
+    recap: generatedRecapLongText,
+    save: { status: 'IDLE' },
+    dialog: null,
+  },
   saving: { id: 'RESULT', recap: generatedRecap, save: { status: 'SAVING' }, dialog: null },
   saved: { id: 'RESULT', recap: generatedRecap, save: { status: 'SAVED' }, dialog: null },
   saveFailed: { id: 'RESULT', recap: generatedRecap, save: { status: 'FAILED' }, dialog: null },
@@ -114,13 +127,6 @@ export const resultScreens = {
     id: 'RESULT',
     recap: generatedRecap,
     save: { status: 'UNAVAILABLE', reason: 'STORAGE_FULL' },
-    dialog: null,
-  },
-  /** 기록 보호 조건 검증 전 저장 제한 (S-06-D 패턴) */
-  protectionNotReady: {
-    id: 'RESULT',
-    recap: generatedRecap,
-    save: { status: 'UNAVAILABLE', reason: 'PROTECTION_NOT_READY' },
     dialog: null,
   },
   /** M-03 미저장 결과 확인 */
