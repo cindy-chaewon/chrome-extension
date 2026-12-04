@@ -288,7 +288,7 @@
   - `pnpm validate`: 성공(extension 테스트 41개, shared 98개, server 5개).
   - 프로덕션 빌드에서 개발 메뉴·Mock·서버 확인 문자열 검색: 없음(성공).
   - headless Chrome(CDP, 360×720, WXT dev 서버)에서 Figma와 비교: 로고 헤더 높이 49px·뒤로가기 헤더 57px(Figma 프레임과 같음), 버튼 높이 44px·radius 10px·font-weight 700, 아이콘 stroke 1.75, 긴 본문에서 문서 높이 = 뷰포트(본문만 스크롤)·헤더/하단 고정, 긴 제목 말줄임: 성공.
-  - 실제 Chrome Side Panel 화면: 미검증(사용자 확인 필요).
+  - 실제 Chrome Side Panel 화면: 성공(2026-12-05 사용자가 개발용 Chrome에서 확인, Phase 02-12).
 
 ---
 
@@ -303,7 +303,7 @@
 - **검증**
   - `pnpm validate`: 성공. 프로덕션 빌드에 개발 메뉴·Mock 문자열 없음, S-01 문구는 포함: 성공.
   - headless Chrome(CDP, 360×720)에서 S-01 4상태를 Figma와 비교: 좌우 32px·간격 16px, 아이콘 원 64px, 제목 17px/700, 버튼 높이 44px, 로더 120×90과 애니메이션 동작, S-01-C `role="status"`, 제타 링크 주소: 성공.
-  - 실제 Chrome Side Panel 화면, 제타로 이동하기 새 탭 열림: 미검증(사용자 확인 필요).
+  - 실제 Chrome Side Panel 화면, 제타로 이동하기 새 탭 열림: 성공(2026-12-05 사용자가 개발용 Chrome에서 확인, Phase 02-12).
 - **상태 아이콘 색** (사용자 확정): Figma에 상태 아이콘 색이 지정되어 있지 않아(lucide placeholder만 있음) placeholder 점 색에 가까운 brand/300(`accent-foreground`)을 제안했고, 사용자가 그대로 쓰기로 했다. `StatusView` 한 곳에서 지정한다.
 
 ## Phase 02-7. 마크업 3단계: 지난 이야기 감상 S-06 · S-07 — 2026-12-04
@@ -324,7 +324,7 @@
 - **검증**
   - `pnpm validate`: 성공(shared 98, server 5, extension 49 테스트). 프로덕션 빌드에 개발 메뉴·Mock 문자열 없음: 성공.
   - headless Chrome(CDP, 360×720)에서 S-06 full / noOptionalContent / longText / saving / saved / storageFull / protectionNotReady, S-07 detail을 Figma와 비교: 본문 좌우 20·상하 24·섹션 간격 32, Card 패딩 16·radius 14, 인용 왼쪽 3px 선, 섹션 제목 15px/700, 하단 버튼 2개 고정, 배너 헤더 아래 고정, 복사 Toast 위치, 긴 텍스트 가로 넘침 없음: 성공. Toast가 2.5초에는 보이고 3.5초에는 사라짐: 성공.
-  - 실제 Chrome Side Panel 화면: 미검증(사용자 확인 필요).
+  - 실제 Chrome Side Panel 화면: 성공(2026-12-05 사용자가 개발용 Chrome에서 확인, Phase 02-12).
 - **Figma에 없어 임시로 정한 것 (사용자 확인 필요)**: 복사 Toast 문구, "저장 중" 버튼 모양(비활성 + 회전 아이콘), 섹션 제목 아이콘 색(brand/300).
 - **기록 보호 조건 제외** (사용자 확정, DECISIONS D-22): 과제 범위에서 기록 보호 조건으로 저장을 막지 않기로 했다. `PROTECTION_NOT_READY` 저장 불가 사유·배너 문구·Mock 화면을 제거하고, CLAUDE.md Product Rules, README, 기능명세서 F-11(조건 삭제)·F-48a(제외 처리), 기술 문서 §7, DECISIONS D-11·D-16·D-19·D-20 관련 문장을 고쳤다.
 
@@ -342,7 +342,7 @@
   - `pnpm validate`: 성공(shared 98, server 5, extension 49 테스트). 프로덕션 빌드에 개발 메뉴·Mock 문자열 없음: 성공.
   - headless Chrome(CDP, 360×720)에서 M-02·M-03을 Figma와 비교: 모달 너비 320px(좌우 20px), radius 20px, 안쪽 20px, 간격 12px, Overlay `rgba(0,0,0,0.64)`, 문구·버튼: 성공.
   - 상호작용: `role="alertdialog"`·`aria-labelledby`·`aria-describedby` 연결, 처음 포커스 취소, Tab 포커스 가둠, ESC·바깥 클릭·취소로 닫힘, 닫힌 뒤 삭제하기 버튼으로 포커스 복귀, M-02 확인 시 삭제 Toast, 미저장 S-06 뒤로가기 → M-03 / 저장 완료 S-06 뒤로가기 → 모달 없음: 성공.
-  - 실제 Chrome Side Panel 화면: 미검증(사용자 확인 필요).
+  - 실제 Chrome Side Panel 화면: 성공(2026-12-05 사용자가 개발용 Chrome에서 확인, Phase 02-12).
 - **Phase 05로 넘긴 것 (M-02 노트)**: 삭제 처리 중 중복 실행 방지, 삭제 실패 시 기존 기록 유지 + 오류 안내(문구 Figma에 없음), 마지막 기록 삭제 시 S-03 Empty.
 
 ## Phase 02-9. 마크업 5단계: 메인 공통 + S-03 저장한 이야기 — 2026-12-04
@@ -361,7 +361,7 @@
   - `pnpm validate`: 성공(shared 98, server 5, extension 49 테스트). 프로덕션 빌드에 개발 메뉴·Mock 문자열 없음: 성공.
   - headless Chrome(CDP, 360×720)에서 S-03-A~D와 S-02 공통 영역을 Figma와 비교: 본문 여백·간격, 현재 플롯 카드(안쪽 12·16), 탭 높이 44px·밑줄 2px brand·활성/비활성 글꼴, 카드(안쪽 16, radius 14), 빈 상태·실패 아이콘과 문구, Skeleton 카드: 성공.
   - 상호작용: 탭 `role="tab"`·`aria-selected`, 마우스 클릭과 좌우 화살표로 S-02 ↔ S-03 전환, 전환 후에도 탭에 포커스 유지, 카드 클릭 → S-07: 성공.
-  - 실제 Chrome Side Panel 화면: 미검증(사용자 확인 필요).
+  - 실제 Chrome Side Panel 화면: 성공(2026-12-05 사용자가 개발용 Chrome에서 확인, Phase 02-12).
 - **Figma 안에서 서로 다른 부분 (보고)**
   - 현재 플롯 카드 라벨이 S-02 "현재 플레이 중인 **플롯**", S-03 "현재 플레이 중인 **이야기**"로 다르다. 공통 컴포넌트라 기능명세서 F-09("현재 플레이 중인 플롯")와 S-02를 따라 "플롯"으로 통일했다(사용자 확인 필요).
   - S-03-C(조회 실패)의 탭이 "저장한 이야기 3"이다. 목록을 못 불러오면 개수를 알 수 없어 숫자 없이 표시했다.
@@ -386,7 +386,7 @@
   - `pnpm validate`: 성공(shared 98, server 5, extension 57 테스트). 프로덕션 빌드에 개발 메뉴·Mock 문자열 없음: 성공. 달력 locale은 ko만 포함됨을 확인했다.
   - headless Chrome(CDP, 360×720)에서 S-02 all·customEmpty·customValid·endBeforeStart·futureDate·beforeFirstPlay·dateUnavailable·noMessagesInRange와 열린 달력을 Figma S-02-A~C와 비교: 성공. 1.5px 테두리는 Chrome 계산값이 1px로 나온다(브라우저 반올림, 인라인 1.5px 요소도 같음). Figma 값을 유지했다.
   - 상호작용: 마우스·화살표 키로 범위 전환, 직접 날짜 선택 전환 시 날짜 초기화, 기간 달력에서 마우스(1일 → 4일)·키보드(화살표 + Enter)로 시작일·종료일 선택, 첫 클릭 후 시작일 칸 표시와 문구 없음, 종료일 선택 후 달력 닫힘과 포커스 복귀, ESC 닫기, 두 날짜를 고르면 버튼 활성, 만들기 → S-05: 성공. 키보드 포커스 문제는 TROUBLESHOOTING 18.
-  - 실제 Chrome Side Panel 화면: 미검증(사용자 확인 필요).
+  - 실제 Chrome Side Panel 화면: 성공(2026-12-05 사용자가 개발용 Chrome에서 확인, Phase 02-12).
 - **참고**: 프로덕션 sidepanel 청크가 610kB가 되어 Vite 500kB 경고가 나온다(react-day-picker·날짜 계산 포함). 로컬 확장 프로그램이라 로딩 영향은 작아 그대로 두었다.
 - **미정·Figma에 없음 (사용자 확인 필요)**
   - 열린 달력 Popover 시안이 없어 프로젝트 토큰으로 맞췄다.
@@ -409,8 +409,13 @@
   - `pnpm validate`: 성공(extension 63 테스트). 프로덕션 빌드에 개발 메뉴·Mock 문자열 없음: 성공.
   - headless Chrome(CDP, 360×720)에서 S-05-A, S-05-E(수집 불완전·전체 대화 없음·시간 초과)를 Figma와 비교: 성공.
   - 상호작용: 순환 문구 3초 간격 반복, 만들기 취소 → S-02 범위 유지 + Toast, 다시 만들기, 범위 다시 선택, 다시 시도, 돌아가기: 성공.
-  - 실제 Chrome Side Panel 화면: 미검증(사용자 확인 필요).
+  - 실제 Chrome Side Panel 화면: 성공(2026-12-05 사용자가 개발용 Chrome에서 확인, Phase 02-12).
 - **Figma에 없던 부분 (2026-12-05 사용자 확인 → DECISIONS D-23)**
   - 오류 문구는 Figma에 "대화 수집 불완전" 하나만 있어 나머지 12개 오류 제목·설명을 새로 썼다.
   - 만들기 취소 Toast("지난 이야기 만들기를 취소했어요.")와 채팅방 변경 Toast("채팅방이 바뀌어 지난 이야기 만들기를 멈췄어요.") 문구.
   - 액션이 하나뿐인 오류(범위 다시 선택만, 돌아가기만)는 그 버튼을 주 버튼(보라)으로 두었다.
+
+## Phase 02-12. 개발용 Chrome Side Panel 확인 — 2026-12-05
+
+- **검증**: 사용자가 `pnpm dev`의 개발용 Chrome에서 툴바 아이콘으로 Side Panel을 열고, DEV 화면 메뉴로 마크업 1~7단계 화면(S-01 ~ S-07, M-02, M-03)과 상호작용을 확인했다: 성공(사용자 보고).
+- **범위**: Mock 데이터로 본 화면 모양과 동작이다. 실제 제타 채팅방 인식·대화 수집·Gemini 생성·chrome.storage 저장은 아직 없다(Phase 03~05). 배포용 빌드의 Side Panel은 따로 확인하지 않았다.
