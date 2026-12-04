@@ -165,3 +165,14 @@ PREVIOUSLY ON의 기술 의사결정 기록. 각 항목에 결정 주체를 표�
 - **Reason**: 화면과 상태를 먼저 확정하면 Phase 03~05의 실제 연동이 정해진 UI 상태(로딩, 오류, 저장 불가 등)에 맞춰 진행된다.
 - **Trade-off**: UI가 실제 데이터보다 먼저 만들어지므로 Mock Data가 Shared Schema와 어긋나지 않게 관리해야 한다. 자동 스크롤 수집이 이용정책이나 안정성 문제로 불가능하면 Phase 03에서 제품 흐름을 다시 결정해야 한다.
 - **Verification**: 문서 변경만 했다. 코드에는 반영하지 않았다(Phase 02 이후).
+
+## D-17. 디자인 토큰 구조 [사용자 확정 + Claude 제안]
+
+- **Decision [사용자 확정]**: Figma 토큰을 기준으로 다크 단일 테마를 쓴다.
+- **[Claude 제안]**
+  - 원본 값은 `:root` CSS 변수(Figma 이름 주석), 유틸리티 연결은 `@theme inline`. shadcn 변수 이름을 유지해 shadcn 컴포넌트가 수정 없이 Figma 색을 쓴다.
+  - `<html class="dark">` 고정: shadcn 컴포넌트에 들어 있는 `dark:` 보정 스타일을 항상 적용한다. 테마 전환 기능은 아니다.
+  - 타이포그래피는 Tailwind `--text-*` 복합 토큰으로 정의해 클래스 하나가 Figma 텍스트 스타일 하나와 대응한다.
+  - 커스텀 색 유틸리티 이름: `--color-body`(`text-body`), `--color-tertiary`(`text-tertiary`). 글자 크기 토큰 `text-body-md` 등과 이름이 겹치지 않는다.
+- **Trade-off**: shadcn 컴포넌트를 새로 추가하면 기본 radius·색이 Figma와 다를 수 있어 화면 단계에서 맞춰야 한다.
+- **Verification**: 성공(유틸리티 컴파일, validate, headless 렌더링, 실제 Chrome Side Panel 사용자 확인).

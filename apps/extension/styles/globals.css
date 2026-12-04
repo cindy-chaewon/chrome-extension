@@ -1,10 +1,16 @@
 /*
  * Side Panel 전용 글로벌 스타일 (Tailwind CSS v4).
  * Content Script에는 이 파일을 주입하지 않는다 — 제타 페이지 스타일에 영향을 주지 않기 위함.
- * 색상은 shadcn/ui neutral 기본값이며, 최종 브랜드 컬러/타이포그래피는 화면 구현 단계에서 정한다.
+ *
+ * 디자인 토큰 출처: Figma "00 · Design Tokens & Assets", "00-1 · 토큰 → shadcn CSS 변수".
+ * 다크 테마 하나만 있다(테마 전환 없음). 값을 바꿀 때는 Figma 변수를 먼저 확인한다.
  */
 @import "tailwindcss";
 
+/*
+ * shadcn 컴포넌트의 `dark:` 보정 스타일을 항상 적용한다.
+ * index.html의 <html class="dark">와 짝을 이룬다.
+ */
 @custom-variant dark (&:is(.dark *));
 
 /* Pretendard Variable (SIL OFL 1.1). 가변 폰트 하나로 wght 45–930을 모두 제공한다. */
@@ -16,57 +22,57 @@
   font-display: swap;
 }
 
+/* 색상 원본 값. 주석은 Figma 변수 이름이다. */
 :root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-}
+  color-scheme: dark;
 
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
+  /* shadcn 변수 */
+  --background: #151516; /* bg/canvas */
+  --foreground: #f3f3f6; /* text/primary */
+  --card: #1c1c20; /* bg/surface */
+  --card-foreground: #f3f3f6; /* text/primary */
+  --popover: #25252b; /* bg/elevated */
+  --popover-foreground: #f3f3f6; /* text/primary */
+  --primary: #8e6bff; /* brand/500 */
+  --primary-foreground: #ffffff; /* text/on-brand */
+  --secondary: #25252b; /* bg/elevated */
+  --secondary-foreground: #f3f3f6; /* text/primary */
+  --muted: #2e2e35; /* bg/muted */
+  --muted-foreground: #a3a3ae; /* text/secondary */
+  --accent: #8e6bff24; /* brand/soft (brand/500 14%) */
+  --accent-foreground: #bba8ff; /* brand/300 */
+  --destructive: #ff5c6f; /* danger/500 */
+  --border: #2a2a31; /* border/subtle */
+  --input: #3a3a44; /* border/default */
+  --ring: #8e6bff; /* brand/500 */
+  --radius: 0.625rem; /* radius/md 10px */
+
+  /* shadcn에 없는 Figma 토큰 (이름 그대로) */
+  --text-body: #d9d9e0; /* text/body */
+  --text-tertiary: #72727d; /* text/tertiary */
+  --border-strong: #55555f; /* border/strong */
+  --brand-600: #7a55f0; /* brand/600 */
+  --brand-border: #8e6bff66; /* brand/border */
+  --accent-pink: #ff7ab6; /* accent/pink */
+  --danger-soft: #ff5c6f24; /* danger/soft */
+  --warning-500: #ffb648; /* warning/500 */
+  --warning-soft: #ffb6481f; /* warning/soft */
+  --success-500: #3dd68c; /* success/500 */
+  --overlay-dim: #000000a3; /* overlay/dim */
 }
 
 @theme inline {
   --font-sans:
     "Pretendard Variable", -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo",
     "Noto Sans KR", "Malgun Gothic", sans-serif;
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+
+  /* Radius: sm 6 · md 10 · lg 14 · xl 20 (Figma radius/*, 직접 지정) */
+  --radius-sm: 0.375rem;
+  --radius-md: var(--radius);
+  --radius-lg: 0.875rem;
+  --radius-xl: 1.25rem;
+
+  /* Color: shadcn */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -85,6 +91,80 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+
+  /* Color: 커스텀 (예: text-body, text-tertiary, border-border-strong, bg-warning-soft) */
+  --color-body: var(--text-body);
+  --color-tertiary: var(--text-tertiary);
+  --color-border-strong: var(--border-strong);
+  --color-brand-600: var(--brand-600);
+  --color-brand-border: var(--brand-border);
+  --color-accent-pink: var(--accent-pink);
+  --color-danger-soft: var(--danger-soft);
+  --color-warning: var(--warning-500);
+  --color-warning-soft: var(--warning-soft);
+  --color-success: var(--success-500);
+  --color-overlay: var(--overlay-dim);
+
+  /*
+   * Typography: Figma 텍스트 스타일 (Pretendard Variable).
+   * 클래스 하나로 크기·행간·자간·굵기를 함께 적용한다. 예: text-title-lg, text-body-reading
+   * Figma 자간은 % 단위이므로 em으로 옮긴다(-1% → -0.01em).
+   */
+  --text-display-lg: 1.625rem; /* 26px */
+  --text-display-lg--line-height: 1.35;
+  --text-display-lg--letter-spacing: -0.01em;
+  --text-display-lg--font-weight: 700;
+
+  --text-title-lg: 1.25rem; /* 20px */
+  --text-title-lg--line-height: 1.4;
+  --text-title-lg--letter-spacing: -0.005em;
+  --text-title-lg--font-weight: 700;
+
+  --text-title-md: 1.0625rem; /* 17px */
+  --text-title-md--line-height: 1.45;
+  --text-title-md--letter-spacing: -0.003em;
+  --text-title-md--font-weight: 700;
+
+  --text-title-sm: 0.9375rem; /* 15px */
+  --text-title-sm--line-height: 1.5;
+  --text-title-sm--letter-spacing: -0.002em;
+  --text-title-sm--font-weight: 700;
+
+  --text-body-reading: 1rem; /* 16px, 지난 이야기 본문 */
+  --text-body-reading--line-height: 1.8;
+  --text-body-reading--letter-spacing: -0.002em;
+  --text-body-reading--font-weight: 400;
+
+  --text-body-md: 0.875rem; /* 14px */
+  --text-body-md--line-height: 1.6;
+  --text-body-md--font-weight: 400;
+
+  --text-body-md-strong: 0.875rem; /* 14px */
+  --text-body-md-strong--line-height: 1.6;
+  --text-body-md-strong--font-weight: 500;
+
+  --text-body-sm: 0.8125rem; /* 13px */
+  --text-body-sm--line-height: 1.55;
+  --text-body-sm--font-weight: 400;
+
+  --text-caption: 0.75rem; /* 12px */
+  --text-caption--line-height: 1.5;
+  --text-caption--font-weight: 400;
+
+  --text-caption-strong: 0.75rem; /* 12px */
+  --text-caption-strong--line-height: 1.5;
+  --text-caption-strong--font-weight: 500;
+
+  --text-overline: 0.6875rem; /* 11px */
+  --text-overline--line-height: 1.4;
+  --text-overline--letter-spacing: 0.12em;
+  --text-overline--font-weight: 700;
+
+  --text-button-md: 0.875rem; /* 14px */
+  --text-button-md--line-height: 1.4;
+  --text-button-md--font-weight: 700;
+
+  /* Spacing: Figma spacing-N = N × 4px로 Tailwind 기본 스케일(--spacing: 0.25rem)과 같으므로 재정의하지 않는다. */
 }
 
 @layer base {
@@ -93,13 +173,17 @@
   }
   body {
     @apply bg-background text-foreground antialiased;
+    /* 한글 본문은 단어 단위로 줄바꿈한다 (Figma 개발 메모) */
+    word-break: keep-all;
+    overflow-wrap: break-word;
   }
 }
 
 /*
  * Chrome은 Extension 페이지에 `body { font-family: system-ui, …; font-size: 75% }`를 레이어 없이 주입한다.
  * 레이어 밖 규칙은 @layer 안의 규칙보다 우선하므로, 이 규칙도 반드시 @layer 밖에 둔다.
+ * 기본 텍스트는 Figma body/md(14px / 1.6)다.
  */
 body {
-  @apply font-sans text-base;
+  @apply font-sans text-body-md;
 }

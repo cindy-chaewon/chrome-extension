@@ -193,3 +193,23 @@
 - 6 → F-16을 Figma 문구로 변경. CLAUDE.md AI Rules와 DECISIONS D-16도 같은 내용으로 수정.
 - 3 → 명세서 변경 없음. Figma 안에서도 S-06-A Note("새로운 이야기 만들기 버튼 없음")와 범례가 M-03 Note와 충돌하므로, M-03 Note의 해당 문구를 Figma 쪽 잔여 표기로 보고 사용자 확인을 요청했다. 사용자 확인: 새로운 이야기 만들기 버튼은 없다. M-03은 S-06 미저장 상태의 뒤로가기에서만 표시한다.
 - 7 → 명세서 변경 없음(Figma 내부 표기 문제).
+
+---
+
+## Phase 02-1. 디자인 토큰 — 2026-12-04
+
+- **목적**: Figma 디자인 토큰을 `apps/extension/styles/globals.css`에 반영한다(UI 마크업의 기반).
+- **Figma 확인 (figma-desktop MCP)**: `get_variable_defs`(Design Tokens & Assets, S-06-A), `get_design_context`(Type tokens), 스크린샷(Color tokens, 토큰 → shadcn CSS 변수 표).
+- **수행**
+  - 색상: shadcn 변수를 Figma 매핑 표대로 교체(배경 `#151516`, primary `#8E6BFF` 등). 표에 없는 `card-foreground`, `popover-foreground`, `secondary-foreground`는 text/primary로 채웠다. shadcn에 없는 Figma 토큰은 이름 그대로 CSS 변수로 추가하고 유틸리티로 노출했다(`text-body`, `text-tertiary`, `border-border-strong`, `bg-brand-600`, `border-brand-border`, `text-accent-pink`, `bg-danger-soft`, `text-warning`, `bg-warning-soft`, `text-success`, `bg-overlay`).
+  - 다크 단일 테마: 라이트 값과 `.dark` 블록을 지우고 `:root`에 다크 값을 두었다. `color-scheme: dark`. shadcn 컴포넌트의 `dark:` 보정 클래스가 항상 적용되도록 `sidepanel/index.html`에 `<html class="dark">`를 추가했다.
+  - Radius: sm 6 · md 10 · lg 14 · xl 20px.
+  - Typography: Figma 텍스트 스타일 12개를 Tailwind `--text-*`(크기·행간·자간·굵기)로 정의했다. 예: `text-title-lg`, `text-body-reading`, `text-overline`. Figma 자간은 % 단위라 em으로 옮겼다(`get_design_context`에서 26px × -1% = -0.26px 확인).
+  - Spacing: Figma `spacing-N` = N × 4px로 Tailwind 기본 스케일과 같아 재정의하지 않았다.
+  - body 기본 텍스트를 Figma body/md(14px/1.6)로 바꾸고 `word-break: keep-all`(Figma 개발 메모)을 적용했다.
+- **검증**
+  - Tailwind 컴파일러(`@tailwindcss/node`)로 새 유틸리티 생성 확인: 성공(`text-title-lg` → 1.25rem / 1.4 / -0.005em / 700 등).
+  - `pnpm validate`: 성공.
+  - headless Chrome(프로덕션 빌드, 360px): body 배경 `rgb(21,21,22)`, 글자 `rgb(243,243,246)`, 14px/22.4px, Pretendard, `keep-all`, muted `rgb(163,163,174)`, 콘솔 오류 0건: 성공.
+  - 실제 Chrome Side Panel 화면: 성공(사용자 확인, 어두운 배경으로 표시).
+- **영향**: 기존 Button은 `rounded-lg`라 radius가 10px → 14px로 바뀌었다. 버튼 모양은 컴포넌트 단계에서 Figma와 맞춘다.
