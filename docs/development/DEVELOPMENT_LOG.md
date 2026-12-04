@@ -267,3 +267,25 @@
   - server에서 `@previously-on/shared` 런타임 import(30개 export): 성공. extension은 typecheck와 Vitest에서 import: 성공.
   - Biome `check:fix`는 포맷과 import 정렬만 바꿨다.
 - **미검증**: Side Panel 런타임(jitless 환경)에서 Mock parse. 아직 화면에서 Mock을 쓰지 않는다. Chrome GUI 확인 없음.
+
+---
+
+## Phase 02-5. 마크업 1단계: 공통 뼈대 · 개발용 화면 상태 메뉴 — 2026-12-04
+
+- **목적**: Figma 화면 구조 분석으로 정한 마크업 순서(공통 뼈대 → S-01 → RecapView(S-06·S-07) → 확인 모달 → S-03 → S-02 → S-05)의 1단계. 모든 화면이 쓰는 레이아웃·헤더·버튼과, Mock으로 화면 상태를 확인하는 개발용 메뉴를 만든다.
+- **Figma 확인 (원격 Figma MCP)**: 컴포넌트 매핑(30:182), React 컴포넌트 구조(30:360), Icon map(27:205), `get_design_context`로 S-01-A(19:6), Logo/Full(25:11), S-02 AppHeader(19:121)·Footer(19:154), S-06-B(19:625), S-05-E(19:505), S-07 액션바(19:812), S-06-D 액션바(19:742), S-02-C Footer(19:282).
+- **수행**
+  - `components/common/panel-layout.tsx`: 헤더(고정) · 본문(스크롤) · 하단 액션(고정). 하단은 위 테두리 + 좌우 16·상하 12 여백.
+  - `components/common/app-header.tsx`: `brand`(로고, S-01·02·03) / `title`(S-05) / `back`(뒤로가기 + 제목, S-06·07). 긴 제목은 말줄임. 뒤로가기는 `aria-label="뒤로가기"`.
+  - `components/common/logo-full.tsx`: 심볼 SVG 24px(기존 `assets/images/logo-mark.svg`) + 텍스트 워드마크. 색은 Logo/Full 원본(PREVIOUSLY = text/primary, ON = brand/300 보라)을 따른다(사용자 확인, D-21).
+  - `components/ui/button.tsx`: Figma 스펙으로 보정 — radius 10px, button/md(14px Bold), 기본 높이 44px(상하 12·좌우 16), secondary = popover 배경 + input 테두리, destructive = soft(danger/soft 배경), 비활성 = muted 배경 + tertiary 글자(투명도 대신), icon = 32px·아이콘 20px.
+  - `lucide-react` 추가(첫 아이콘 사용). 아이콘 strokeWidth 1.75는 `globals.css`의 `.lucide` 규칙 한 곳에서 지정.
+  - `lib/utils.ts`: tailwind-merge에 타이포그래피 토큰 등록(TROUBLESHOOTING 16).
+  - `features/navigation/screen-view.tsx`: `Screen` → 화면. 화면별 헤더를 연결했고 본문은 단계마다 채운다(개발 빌드에서만 "마크업 전" 안내 표시).
+  - 개발용 화면 상태 메뉴: `features/dev-tools/dev-screen-preview.tsx` + `mocks/screen-catalog.ts`. `App.tsx`가 `import.meta.env.DEV`일 때만 동적 import한다. Side Panel 위쪽 select로 S-01~S-07 Mock 상태, Button 모음, PanelLayout 확인 화면을 고르고, `?screen=S-06:full`처럼 주소로도 고를 수 있다. 서버 연결 확인(dev-tools)도 이 메뉴 안으로 옮겼다.
+  - 프로덕션 시작 화면은 채팅방 인식(Phase 03) 전까지 S-01 `DETECTING` 상태다.
+- **검증**
+  - `pnpm validate`: 성공(extension 테스트 41개, shared 98개, server 5개).
+  - 프로덕션 빌드에서 개발 메뉴·Mock·서버 확인 문자열 검색: 없음(성공).
+  - headless Chrome(CDP, 360×720, WXT dev 서버)에서 Figma와 비교: 로고 헤더 높이 49px·뒤로가기 헤더 57px(Figma 프레임과 같음), 버튼 높이 44px·radius 10px·font-weight 700, 아이콘 stroke 1.75, 긴 본문에서 문서 높이 = 뷰포트(본문만 스크롤)·헤더/하단 고정, 긴 제목 말줄임: 성공.
+  - 실제 Chrome Side Panel 화면: 미검증(사용자 확인 필요).

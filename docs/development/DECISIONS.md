@@ -208,3 +208,11 @@ PREVIOUSLY ON의 기술 의사결정 기록. 각 항목에 결정 주체를 표�
   - Vitest를 shared뿐 아니라 extension에도 추가한다. Mock과 화면 규칙이 extension에 있기 때문이다.
   - S-05 오류 사용자 문구는 아직 정하지 않는다. Figma 예시가 하나뿐이라 마크업 단계에서 Figma 기준으로 정한다.
 - **Trade-off**: 한국이 일광절약시간을 다시 도입하면 고정 오프셋을 고쳐야 한다. Extension Vitest는 Node 환경이라 Chrome API와 jitless CSP 동작은 검증하지 않는다.
+
+## D-21. 마크업 순서, 개발용 화면 메뉴, 범위 표기 통일 [사용자 확정 + Claude 제안]
+
+- **마크업 순서** [사용자 확정]: 공통 뼈대 → S-01 → RecapView(S-06·S-07) → 확인 모달(M-02·M-03) → S-02·S-03 공통 + S-03 → S-02 → S-05. 재사용이 많은 컴포넌트를 먼저 만들고, 의존성과 인터랙션이 무거운 S-02(Calendar)는 뒤에 둔다.
+- **개발용 화면 상태 메뉴** [사용자 확정]: 개발 빌드에서만 Side Panel 위쪽에 표시하고 Mock으로 각 상태를 렌더링한다. `import.meta.env.DEV` 조건의 동적 import로 프로덕션 번들에서 제외하고, 빌드 결과를 검색해 확인한다.
+- **범위 표기** [사용자 확정]: S-05 범위 배지도 D-19 표기(`YYYY.MM.DD — MM.DD`)로 통일한다. Figma S-05의 `2026.11.25 ~ 2026.12.01`은 따르지 않는다.
+- **본문 스크롤** [Claude 제안]: Figma 매핑의 shadcn ScrollArea 대신 `main`의 네이티브 `overflow-y-auto`를 쓴다. Radix ScrollArea는 내용을 `display: table` 래퍼로 감싸 S-01·빈 상태처럼 세로 가운데 정렬이 필요한 화면에서 높이 계산이 어렵고, 네이티브 스크롤은 키보드 스크롤을 그대로 지원한다. 화면 모양은 같다(`color-scheme: dark`로 스크롤바도 어둡게 표시).
+- **워드마크 색** [사용자 확정]: Figma 화면 인스턴스는 PREVIOUSLY = 흰색, ON = text/secondary(회색)로 덮어써져 있지만, Design Tokens & Assets의 Logo/Full 원본 값(PREVIOUSLY = text/primary, ON = brand/300 보라)을 따른다.

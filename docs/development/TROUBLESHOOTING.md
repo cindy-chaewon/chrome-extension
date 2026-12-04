@@ -146,6 +146,14 @@ PREVIOUSLY ON을 개발하면서 막혔던 문제와 해결 과정을 정리한�
 - **검증**: `pnpm check`, `pnpm validate` 통과.
 - **배운 점**: 린트 오류는 규칙을 끄기 전에 "이 규칙이 이 파일에 맞는가"를 먼저 본다. 예외는 가장 좁은 범위로 두고 이유를 기록한다.
 
+## 16. 버튼 글자가 Figma보다 얇게 나옴 (tailwind-merge가 타이포그래피 토큰을 지움)
+
+- **문제**: Button에 Figma 타이포그래피 토큰 `text-button-md`(14px Bold)를 넣었는데, 화면에서는 버튼 글자가 Regular(400)로 보였다. 컴파일된 CSS의 `.text-button-md`에는 `font-weight: 700`이 정상으로 들어 있었다.
+- **원인**: 실제 DOM의 class 목록에 `text-button-md`가 없었다. shadcn의 `cn()`이 쓰는 tailwind-merge는 모르는 `text-*` 값을 **글자 색**으로 본다. 그래서 같은 요소의 `text-primary-foreground`(색)와 충돌한다고 판단해 앞의 `text-button-md`를 지웠다.
+- **해결**: `lib/utils.ts`에서 `extendTailwindMerge`로 Figma 타이포그래피 토큰 12개를 `font-size` 그룹에 등록했다. 토큰 목록이 `globals.css`와 어긋나지 않도록 두 파일을 대조하는 테스트를 추가했다.
+- **검증**: `cn('text-button-md', 'text-primary-foreground')`가 둘 다 유지하는지 Vitest로 확인. headless Chrome(CDP, 360px)에서 버튼의 계산된 `font-weight`가 400 → 700으로 바뀐 것을 확인했다.
+- **배운 점**: CSS가 맞는데 화면이 다르면 "규칙이 요소에 실제로 붙었는가"부터 본다. Tailwind에 커스텀 토큰을 추가하면 tailwind-merge 설정도 함께 바꿔야 한다.
+
 ---
 
 ## 공통으로 얻은 원칙
