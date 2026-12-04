@@ -393,3 +393,24 @@
   - 빈 날짜 칸 문구 '날짜 선택', 직접 날짜 선택 비활성 카드 모양과 설명 문구.
   - Figma는 칸마다 DateInput(Popover + Calendar)이지만, 사용자 요청으로 두 칸이 기간 달력 하나를 함께 쓴다. 두 칸 모양은 Figma 그대로다.
   - S-02-A 노트의 "기록 보호 조건 충족 시에만 개수 표시"는 D-22로 대체되었다.
+
+## Phase 02-11. 마크업 7단계: S-05 생성 진행 — 2026-12-05
+
+- **Figma 확인 (원격 Figma MCP)**: S-05-A(19:465)·S-05-E(19:505) 디자인 컨텍스트와 노트(19:484, 19:523).
+- **수행**
+  - `features/generation/generation-progress-view.tsx`: S-05-A 본문 — 범위 배지(brand/soft, caption-strong) → 로딩 일러스트(StoryWeave 200×150) → 순환 문구(title/md, 3초 간격, 반복) → 자동 스크롤 안내 박스(생성 중 내내 고정). 본문 좌우 24·상하 20·간격 14. 진행률·예상 시간·단계 표시는 없다. 보조기술에는 3초마다 바뀌는 문구 대신 고정 안내("지난 이야기를 만들고 있어요.", `role="status"`)를 한 번 읽힌다.
+  - 범위 배지는 D-21에 따라 `2026.11.25 — 12.01` / `처음부터 지금까지` 표기(Figma의 `~` 표기는 따르지 않음).
+  - `features/generation/generation-error-view.tsx`: S-05-E — StatusView + TriangleAlert, 오류 코드별 제목·설명, 하단에 코드별 액션만(첫 액션이 주 버튼). 채팅방 변경(CONTEXT_CHANGED)은 실제로는 Toast로 끝나지만 화면에 오면 갇히지 않게 돌아가기를 둔다.
+  - `features/generation/generation-messages.ts`: 오류 문구 13개, 액션 이름(다시 시도·범위 다시 선택·돌아가기), 취소·채팅방 변경 Toast, 자동 스크롤 안내.
+  - `rangeSelectionFromRequestedRange`(+ 테스트): S-05 → S-02로 돌아갈 때 기존 범위 유지(F-31, F-36).
+  - `ScreenActions`에 cancelGeneration·retryGeneration·reselectRange·leaveGeneration 추가. 개발 메뉴: 만들기 → 고른 범위로 S-05, 만들기 취소 → 범위를 유지한 S-02 + Toast, 범위 다시 선택 → 범위 유지(선택 기간에 대화 없음이면 S-02 오류 문구 포함), 다시 시도 → 같은 범위로 S-05, 돌아가기 → S-02. 생성 완료 → S-06 자동 이동은 Phase 05에서 연결한다.
+  - 마크업 전 안내(`NotImplemented`)를 지웠다. 모든 화면 마크업이 끝났다.
+- **검증**
+  - `pnpm validate`: 성공(extension 63 테스트). 프로덕션 빌드에 개발 메뉴·Mock 문자열 없음: 성공.
+  - headless Chrome(CDP, 360×720)에서 S-05-A, S-05-E(수집 불완전·전체 대화 없음·시간 초과)를 Figma와 비교: 성공.
+  - 상호작용: 순환 문구 3초 간격 반복, 만들기 취소 → S-02 범위 유지 + Toast, 다시 만들기, 범위 다시 선택, 다시 시도, 돌아가기: 성공.
+  - 실제 Chrome Side Panel 화면: 미검증(사용자 확인 필요).
+- **Figma에 없음 (사용자 확인 필요)**
+  - 오류 문구는 Figma에 "대화 수집 불완전" 하나만 있다. 나머지 12개 오류 제목·설명은 임시 문구다.
+  - 만들기 취소 Toast("지난 이야기 만들기를 취소했어요.")와 채팅방 변경 Toast("채팅방이 바뀌어 지난 이야기 만들기를 멈췄어요.") 문구도 임시다.
+  - 액션이 하나뿐인 오류(범위 다시 선택만, 돌아가기만)는 그 버튼을 주 버튼(보라)으로 두었다.
