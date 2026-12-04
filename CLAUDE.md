@@ -161,6 +161,7 @@ pnpm validate           # check → typecheck → test → build (실패 시 non
 - 요청하지 않은 git commit/push를 하지 않는다. 비밀정보(`.env`)와 사용자 데이터를 불필요하게 읽거나 출력하지 않는다.
 - 커밋은 `commit` 스킬(`.claude/skills/commit/SKILL.md`)을 따른다: `<type>(<scope>): <한국어 subject>`(type에 `design` 포함), 메시지는 사용자 확인 후 커밋, `--no-verify` 금지. husky hook이 Biome 검사(staged)와 메시지 형식을 강제한다.
 - 작업 결과는 `docs/development/DEVELOPMENT_LOG.md`와 `DECISIONS.md`에 사실대로 기록한다.
+- 개발 중 막혔다가 원인을 찾아 해결한 문제는 `docs/development/TROUBLESHOOTING.md`에도 문제 → 원인 → 해결 → 검증 → 배운 점 형식으로 추가한다(과제 제출용 정리). 확인하지 않은 원인은 추정으로 표시한다.
 
 ## Verification Rules
 

@@ -291,3 +291,4 @@ type: `feat` `fix` `design`(UI·스타일) `refactor` `style`(코드 포맷만) 
 - [CLAUDE.md](CLAUDE.md): AI 협업 규칙과 프로젝트 규칙
 - [docs/development/DECISIONS.md](docs/development/DECISIONS.md): 기술·제품 의사결정
 - [docs/development/DEVELOPMENT_LOG.md](docs/development/DEVELOPMENT_LOG.md): 개발 및 검증 기록
+- [docs/development/TROUBLESHOOTING.md](docs/development/TROUBLESHOOTING.md): 개발 중 어려웠던 문제와 해결 과정
