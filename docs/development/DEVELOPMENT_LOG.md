@@ -305,3 +305,25 @@
   - headless Chrome(CDP, 360×720)에서 S-01 4상태를 Figma와 비교: 좌우 32px·간격 16px, 아이콘 원 64px, 제목 17px/700, 버튼 높이 44px, 로더 120×90과 애니메이션 동작, S-01-C `role="status"`, 제타 링크 주소: 성공.
   - 실제 Chrome Side Panel 화면, 제타로 이동하기 새 탭 열림: 미검증(사용자 확인 필요).
 - **상태 아이콘 색** (사용자 확정): Figma에 상태 아이콘 색이 지정되어 있지 않아(lucide placeholder만 있음) placeholder 점 색에 가까운 brand/300(`accent-foreground`)을 제안했고, 사용자가 그대로 쓰기로 했다. `StatusView` 한 곳에서 지정한다.
+
+## Phase 02-7. 마크업 3단계: 지난 이야기 감상 S-06 · S-07 — 2026-12-04
+
+- **Figma 확인 (원격 Figma MCP)**: S-06-A~D, S-07-A와 화면별 노트(아이콘 매핑, shadcn 매핑, 저장 상태 문구).
+- **shadcn 추가** (`pnpm dlx shadcn@4.24.0 add alert card sonner`): 생성기가 `cn` npm 패키지와 `next-themes`를 함께 설치하고 import를 `"cn"`으로 만들어 둘 다 제거하고 `@/lib/utils`로 바꿨다. sonner는 테마 전환이 없으므로 `useTheme` 없이 `theme="dark"`로 다시 작성했다.
+- **수행**
+  - `components/ui/card.tsx`: Figma Card(bg/surface, border/subtle, radius 14px, 안쪽 16px)로 기본 스타일을 바꿨다(shadcn 기본 ring·rounded-xl 제거).
+  - `components/ui/alert.tsx`: `warning` variant 추가(S-06-D 배너: warning/soft 배경, 제목 body/md-strong, 설명 caption muted).
+  - `components/ui/sonner.tsx` + `lib/toast.tsx`: 하단 액션 영역 위(bottom 82px) 가운데 Toast, 체크 아이콘 + 문구(Figma S-06-B), 3초 뒤 자동으로 사라짐(사용자 확정, 기본 4초에서 변경). `App`에 `<Toaster />`를 둔다.
+  - `features/recap/recap-format.ts`: 범위 표기(D-21 통일안) — CUSTOM `YYYY.MM.DD — MM.DD`(연도가 다르면 양쪽 연도), 하루 `YYYY.MM.DD 하루의 이야기`, ALL `처음부터 YYYY.MM.DD까지` / 종료 날짜 미확인 `처음부터 생성 시점까지`, 생성 진행 중 `처음부터 지금까지`. 날짜는 KST. 테스트 8개.
+  - `features/recap/recap-content.tsx`: S-06·S-07 공통 `RecapContentView`(에피소드 헤더 → 한눈에 보기 → 줄거리 → 맞춤형 콘텐츠 0~2 → 아직 끝나지 않은 이야기). 메타 날짜는 S-06 "N월 N일 생성", S-07 "N월 N일 저장"(F-47). 빈 배열 섹션은 렌더링하지 않는다(S-06-C). 문자열은 React 평문 렌더링.
+  - `features/recap/highlight-icons.ts`: 맞춤형 콘텐츠 유형 → Lucide 아이콘(S-06-A 노트: Users·Swords·Search·Globe2·Map·Star). `Map`은 전역 이름과 겹쳐 `MapIcon`으로 import.
+  - `features/recap/recap-action-bar.tsx`: S-06 저장 상태별 버튼(저장하기 / 저장 중 / 보러 가기 / 저장 다시 시도 / 저장할 수 없음) + 복사하기, S-07 복사하기 + 삭제하기.
+  - `features/recap/save-unavailable-banner.tsx`, `recap-messages.ts`: S-06-D 헤더 아래 고정 배너(STORAGE_FULL·PROTECTION_NOT_READY)와 Toast 문구 상수.
+  - `ScreenActions`에 saveRecap·viewSavedRecaps·copyRecap·requestDelete 추가, RESULT·SAVED_DETAIL 연결. 개발 메뉴는 저장·복사 시 실제 문구로 Toast만 띄운다(화면 전환·저장·복사 동작은 Phase 05).
+  - Mock: S-06 `longText`(긴 제목·긴 본문·최대 개수·하루 범위) 화면 상태 추가.
+- **검증**
+  - `pnpm validate`: 성공(shared 98, server 5, extension 49 테스트). 프로덕션 빌드에 개발 메뉴·Mock 문자열 없음: 성공.
+  - headless Chrome(CDP, 360×720)에서 S-06 full / noOptionalContent / longText / saving / saved / storageFull / protectionNotReady, S-07 detail을 Figma와 비교: 본문 좌우 20·상하 24·섹션 간격 32, Card 패딩 16·radius 14, 인용 왼쪽 3px 선, 섹션 제목 15px/700, 하단 버튼 2개 고정, 배너 헤더 아래 고정, 복사 Toast 위치, 긴 텍스트 가로 넘침 없음: 성공. Toast가 2.5초에는 보이고 3.5초에는 사라짐: 성공.
+  - 실제 Chrome Side Panel 화면: 미검증(사용자 확인 필요).
+- **Figma에 없어 임시로 정한 것 (사용자 확인 필요)**: 복사 Toast 문구, "저장 중" 버튼 모양(비활성 + 회전 아이콘), 섹션 제목 아이콘 색(brand/300).
+- **기록 보호 조건 제외** (사용자 확정, DECISIONS D-22): 과제 범위에서 기록 보호 조건으로 저장을 막지 않기로 했다. `PROTECTION_NOT_READY` 저장 불가 사유·배너 문구·Mock 화면을 제거하고, CLAUDE.md Product Rules, README, 기능명세서 F-11(조건 삭제)·F-48a(제외 처리), 기술 문서 §7, DECISIONS D-11·D-16·D-19·D-20 관련 문장을 고쳤다.
