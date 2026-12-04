@@ -17,12 +17,8 @@ const allItems = screenCatalog.flatMap((group) => group.items);
 const BUTTON_GALLERY = 'dev:buttons';
 const LAYOUT_CHECK = 'dev:layout';
 
-/**
- * Mock 화면의 모달 열림 여부를 덮어쓴다(null = Mock 그대로).
- * 모달 열기·닫기(취소·ESC·바깥 클릭)와 포커스를 개발 메뉴에서 직접 확인하기 위한 것이다.
- */
-function withDialog(screen: Screen, open: boolean | null): Screen {
-  if (open === null) return screen;
+/** Mock 화면의 모달 열림 여부만 바꾼다 */
+function withDialog(screen: Screen, open: boolean): Screen {
   if (screen.id === 'RESULT') return { ...screen, dialog: open ? 'UNSAVED_EXIT' : null };
   if (screen.id === 'SAVED_DETAIL') return { ...screen, dialog: open ? 'DELETE_CONFIRM' : null };
   return screen;
@@ -38,26 +34,33 @@ export default function DevScreenPreview() {
       BUTTON_GALLERY,
   );
   const [showHealth, setShowHealth] = useState(false);
-  const [dialogOpen, setDialogOpen] = useState<boolean | null>(null);
+  // 고른 Mock 화면을 조작한 결과(모달 열기·범위 선택). 다른 화면을 고르면 버린다.
+  const [override, setOverride] = useState<Screen | null>(null);
   const selected = allItems.find((item) => item.key === selectedKey);
-  const screen = selected ? withDialog(selected.screen, dialogOpen) : undefined;
+  const screen = override ?? selected?.screen;
+  const selectScreen = (key: string) => {
+    setSelectedKey(key);
+    setOverride(null);
+  };
+  const setDialogOpen = (open: boolean) => {
+    if (screen) setOverride(withDialog(screen, open));
+  };
 
-  /** 화면 전환·저장·복사·삭제는 연결하지 않는다. Toast와 모달만 실제처럼 동작한다. */
+  /** 화면 전환·저장·복사·삭제는 연결하지 않는다. Toast·모달·범위 선택만 실제처럼 동작한다. */
   const actions: ScreenActions = {
     // 미저장 결과에서 뒤로가기 → M-03 (실제 분기는 Phase 05)
     back: () => {
       if (screen?.id === 'RESULT' && screen.save.status !== 'SAVED') setDialogOpen(true);
     },
     retryRoomDetection: () => undefined,
+    // 범위를 바꾸면 수집 결과 오류(선택 기간에 대화 없음)는 지운다
+    changeRangeSelection: (selection) => {
+      if (screen?.id === 'HOME_CREATE') setOverride({ ...screen, selection, rangeError: null });
+    },
+    startGeneration: () => selectScreen('S-05:inProgressAll'),
     // S-02 ↔ S-03 탭은 해당 Mock 화면으로 바꿔 보여 준다
-    selectHomeTab: (tab) => {
-      setSelectedKey(tab === 'CREATE' ? 'S-02:all' : 'S-03:list');
-      setDialogOpen(null);
-    },
-    openSavedRecap: () => {
-      setSelectedKey('S-07:detail');
-      setDialogOpen(null);
-    },
+    selectHomeTab: (tab) => selectScreen(tab === 'CREATE' ? 'S-02:all' : 'S-03:list'),
+    openSavedRecap: () => selectScreen('S-07:detail'),
     retryLoadSavedRecaps: () => undefined,
     saveRecap: () => showToast(RECAP_TOAST.saved),
     viewSavedRecaps: () => undefined,
@@ -81,10 +84,7 @@ export default function DevScreenPreview() {
           <select
             id={selectId}
             value={selectedKey}
-            onChange={(event) => {
-              setSelectedKey(event.target.value);
-              setDialogOpen(null);
-            }}
+            onChange={(event) => selectScreen(event.target.value)}
             className="min-w-0 flex-1 rounded-sm border border-input bg-popover px-2 py-1 text-caption text-foreground"
           >
             {screenCatalog.map((group) => (

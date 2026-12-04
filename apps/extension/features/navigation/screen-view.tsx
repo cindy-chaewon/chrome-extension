@@ -1,9 +1,12 @@
-import type { SavedRecap } from '@previously-on/shared';
+import type { RequestedRange, SavedRecap } from '@previously-on/shared';
 import { AppHeader } from '@/components/common/app-header';
 import { ConfirmDialog } from '@/components/common/confirm-dialog';
 import { PanelLayout } from '@/components/common/panel-layout';
 import { EntryStatusView } from '@/features/entry/entry-status-view';
 import { HomeLayout, type HomeTab } from '@/features/home/home-layout';
+import { GenerateAction } from '@/features/range/generate-action';
+import { type RangeSelection, validateRangeSelection } from '@/features/range/range-selection';
+import { RangeSelectionForm } from '@/features/range/range-selection-form';
 import { GeneratedRecapActions, SavedRecapActions } from '@/features/recap/recap-action-bar';
 import { RecapContentView } from '@/features/recap/recap-content';
 import { RECAP_DIALOG } from '@/features/recap/recap-messages';
@@ -15,6 +18,10 @@ import type { Screen } from './screen';
 export interface ScreenActions {
   back: () => void;
   retryRoomDetection: () => void;
+  /** S-02 범위 선택 변경 (선택을 바꾸면 이전 수집 결과 오류는 지운다) */
+  changeRangeSelection: (selection: RangeSelection) => void;
+  /** S-02 지난 이야기 만들기 (유효한 범위일 때만 호출된다 → S-05) */
+  startGeneration: (range: RequestedRange) => void;
   /** S-02 ↔ S-03 탭 전환 (S-03 빈 상태의 지난 이야기 만들기 포함) */
   selectHomeTab: (tab: HomeTab) => void;
   /** S-03 카드 → S-07 */
@@ -54,17 +61,35 @@ export function ScreenView({ screen, actions }: ScreenViewProps) {
           <EntryStatusView room={screen.room} onRetry={actions.retryRoomDetection} />
         </PanelLayout>
       );
-    case 'HOME_CREATE':
+    case 'HOME_CREATE': {
+      const result = validateRangeSelection(screen.selection, {
+        dateSelection: screen.room.dateSelection,
+        firstPlayDate: screen.room.firstPlayDate,
+      });
       return (
         <HomeLayout
           room={screen.room}
           activeTab="CREATE"
           savedCount={screen.savedCount}
           onTabChange={actions.selectHomeTab}
+          footer={
+            <GenerateAction
+              disabled={!result.ok}
+              onGenerate={() => {
+                if (result.ok) actions.startGeneration(result.range);
+              }}
+            />
+          }
         >
-          <NotImplemented screen={screen} />
+          <RangeSelectionForm
+            room={screen.room}
+            selection={screen.selection}
+            rangeError={screen.rangeError}
+            onChange={actions.changeRangeSelection}
+          />
         </HomeLayout>
       );
+    }
     case 'HOME_SAVED':
       return (
         <HomeLayout

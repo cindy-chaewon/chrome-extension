@@ -27,7 +27,8 @@ export const rangeSelections = {
   customValid: { mode: 'CUSTOM', startDate: '2026-11-25', endDate: '2026-12-01' },
   singleDay: { mode: 'CUSTOM', startDate: '2026-12-04', endDate: '2026-12-04' },
   endBeforeStart: { mode: 'CUSTOM', startDate: '2026-12-01', endDate: '2026-11-25' },
-  futureDate: { mode: 'CUSTOM', startDate: '2026-12-01', endDate: '2026-12-05' },
+  // 실제 오늘 날짜로 검증하는 개발 메뉴에서도 항상 미래가 되도록 먼 날짜를 쓴다
+  futureDate: { mode: 'CUSTOM', startDate: '2026-12-01', endDate: '2099-01-01' },
   beforeFirstPlay: { mode: 'CUSTOM', startDate: '2026-11-10', endDate: '2026-11-20' },
 } satisfies Record<string, RangeSelection>;
 
