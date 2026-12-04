@@ -145,6 +145,7 @@ pnpm validate           # check → typecheck → test → build (실패 시 non
 
 ## Figma MCP Rules
 
+- 디자인 파일: `https://www.figma.com/design/LczkpQb3LBJxet1Ts7MLDi/제타` (fileKey `LczkpQb3LBJxet1Ts7MLDi`). 원격 Figma MCP(claude.ai Figma)를 우선 쓰고, `node-id`가 있는 링크로 화면을 지정한다. 원격이 안 되면 Figma 데스크톱 앱 MCP를 쓴다(해당 파일이 열려 있어야 함).
 - Figma MCP로 실제 디자인, 디자인 토큰(Design Tokens & Assets), 레이아웃, 컴포넌트 설계(shadcn 매핑), 아이콘, 에셋, 화면별 Note와 인터랙션 정책을 확인한다.
 - Figma에 접근할 수 없으면 내용을 추측하지 않고 접근 불가 사실을 보고한다.
 - 레이어 이름과 실제 표시 텍스트가 다를 수 있다. 문구와 정책은 스크린샷이나 디자인 컨텍스트의 실제 텍스트로 확인한다.
