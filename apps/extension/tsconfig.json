@@ -1,0 +1,12 @@
+{
+  "extends": "./.wxt/tsconfig.json",
+  "compilerOptions": {
+    "allowImportingTsExtensions": true,
+    "jsx": "react-jsx",
+    // WXT가 생성한 paths는 .wxt/ 기준 상대 경로라 shadcn CLI가 잘못 해석한다.
+    // WXT의 기본 "@" alias(= 패키지 루트)와 같은 의미로 명시해 TS·WXT·shadcn의 해석을 일치시킨다.
+    "paths": {
+      "@/*": ["./*"]
+    }
+  }
+}

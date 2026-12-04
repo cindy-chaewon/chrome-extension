@@ -1,0 +1,35 @@
+{
+  "name": "previously-on",
+  "private": true,
+  "description": "PREVIOUSLY ON — 내가 만들어 온 이야기를 다시 만나다.",
+  "packageManager": "pnpm@9.4.0",
+  "engines": {
+    "node": ">=22.12.0",
+    "pnpm": ">=9.4.0"
+  },
+  "scripts": {
+    "prepare": "husky",
+    "dev": "turbo run dev",
+    "dev:extension": "turbo run dev --filter=@previously-on/extension...",
+    "dev:server": "turbo run dev --filter=@previously-on/server...",
+    "build": "turbo run build",
+    "build:extension": "turbo run build --filter=@previously-on/extension",
+    "build:server": "turbo run build --filter=@previously-on/server",
+    "start:server": "pnpm --filter @previously-on/server start:prod",
+    "zip:extension": "turbo run zip --filter=@previously-on/extension",
+    "lint": "biome lint .",
+    "format": "biome format --write .",
+    "format:check": "biome format .",
+    "check": "biome check .",
+    "check:fix": "biome check --write .",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "validate": "pnpm check && pnpm typecheck && pnpm test && pnpm build"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.10",
+    "husky": "^9.1.7",
+    "turbo": "^2.11.13",
+    "typescript": "~6.0.3"
+  }
+}

@@ -1,0 +1,3 @@
+# 스테이징된 파일만 Biome으로 검사한다 (lint + format + import 정렬).
+# 오류가 있으면 커밋이 중단된다. 수정: pnpm check:fix 후 다시 git add.
+pnpm exec biome check --staged --no-errors-on-unmatched --files-ignore-unknown=true

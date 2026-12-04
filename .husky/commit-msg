@@ -1,0 +1,21 @@
+# 커밋 메시지 형식 검사: <type>(<scope>)?: <subject>
+# 규칙 상세: .claude/skills/commit/SKILL.md
+header=$(grep -v '^#' "$1" | head -n 1)
+
+# Git이 자동 생성하는 메시지는 허용한다.
+if printf '%s' "$header" | grep -Eq '^(Merge |Revert "|(fixup|squash|amend)! )'; then
+  exit 0
+fi
+
+types='feat|fix|design|refactor|style|docs|test|chore|build|ci|perf|revert'
+if printf '%s' "$header" | grep -Eq "^($types)(\([a-z0-9-]+\))?!?: [^ ].*$"; then
+  exit 0
+fi
+
+echo "✖ 커밋 메시지 형식이 올바르지 않습니다: \"$header\""
+echo ""
+echo "  형식: <type>(<scope>): <subject>"
+echo "  type: feat, fix, design, refactor, style, docs, test, chore, build, ci, perf, revert"
+echo "  scope(선택): extension, server, shared, docs, deps, config ..."
+echo "  예시: feat(extension): 현재 제타 채팅방 인식 추가"
+exit 1

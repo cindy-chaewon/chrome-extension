@@ -1,0 +1,152 @@
+# DECISIONS
+
+PREVIOUSLY ON의 기술 의사결정 기록. 각 항목에 결정 주체를 표시한다.
+
+- **[사용자 확정]**: Phase 01 요구사항에서 사용자가 확정한 결정
+- **[Claude 제안]**: 구현 과정에서 Claude Code가 제안·적용한 결정 (사용자 검토 대상)
+
+검증 상태는 **성공 / 실패 / 미검증**으로 표기한다. 성능 수치는 측정하지 않았으므로 적지 않는다.
+
+---
+
+## D-01. Turborepo + pnpm Workspace 모노레포 [사용자 확정]
+
+- **Context**: Extension, Server, Shared 세 패키지가 타입과 Schema를 공유하고, 빌드 순서 의존성이 있다.
+- **Decision**: pnpm workspace(`apps/*`, `packages/*`) + Turborepo. 내부 의존성은 `workspace:*`, lockfile은 루트 하나.
+- **Reason**: pnpm은 엄격한 의존성 격리와 workspace 링크를 제공한다. Turbo는 `dependsOn: ["^build"]`로 Shared 선행 빌드를 보장하고 로컬 캐시를 쓴다.
+- **Trade-off**: 도구 계층이 하나 늘어난다. Turbo는 기본적으로 task 환경변수를 필터링하므로 env 설정을 따로 관리해야 한다.
+- **세부 [Claude 제안]**: `remoteCache.enabled: false`로 원격 캐시를 명시적으로 껐다. Extension build는 `.env*`를 inputs에, `WXT_PUBLIC_*`를 env에 넣어 API 주소가 바뀌면 캐시 키도 바뀌게 했다. Server dev는 `HOST/PORT/GEMINI_API_KEY`를 `passThroughEnv`로 넘긴다 (해시에는 포함되지 않음).
+- **Verification**: 성공. `pnpm install --frozen-lockfile`, Shared 선행 빌드, `.env.production`과 셸 변수 변경 시 cache miss, 원복 시 cache hit 복원을 확인했다.
+
+## D-02. 런타임·도구 버전 [Claude 제안]
+
+| 항목       | 버전                      | 이유                                                                                                                                            |
+| ---------- | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Node.js    | 24.9.0 (로컬 설치본)      | WXT `>=22`, Vite 8 `>=22.12` 충족. 시스템 전역 변경을 피하려고 설치본 사용. `.nvmrc`는 `24`                                                     |
+| pnpm       | 9.4.0 (로컬 설치본)       | 최신은 12.x지만 전역 업그레이드는 시스템 설정 변경이라 보류. `packageManager: pnpm@9.4.0`                                                       |
+| TypeScript | **6.0.3** (7.0.2 대신)    | NestJS CLI 12가 `typescript ~6.0.2`에 고정. TS 7은 Go 기반 새 컴파일러라 데코레이터 메타데이터 호환을 검증하지 않음. 저장소 전체를 6.0으로 통일 |
+| Biome      | 2.6.10 (정확한 버전 고정) | nursery 규칙(Tailwind 정렬, TanStack)을 쓰므로 minor 업데이트로 동작이 바뀌지 않게 고정                                                         |
+
+- **Trade-off**: Node 24.9.0은 24.x가 LTS로 전환되기 전 버전이다. Node 24 LTS 최신 버전 사용을 권장한다(README).
+- **Verification**: 성공 (모든 install, typecheck, test, build 통과).
+
+## D-03. WXT [사용자 확정]
+
+- **Context**: Chrome MV3 Extension을 React + Vite로 개발한다.
+- **Decision**: WXT 0.21.5 + `@wxt-dev/module-react`. 파일 기반 entrypoint(`entrypoints/sidepanel/`, `entrypoints/background.ts`).
+- **Reason**: Manifest 자동 생성, dev 모드 HMR과 브라우저 자동 실행, zip 명령을 공식 지원한다.
+- **세부 [Claude 제안]**
+  - `imports: false`: WXT 전역 auto-import를 끄고 명시적으로 import한다. 출처가 코드에 드러나고 Biome과 처음 보는 개발자가 이해하기 쉽다.
+  - WXT dev 서버 포트를 **3100 + strictPort**로 고정했다. 기본값(3000~)이 NestJS 3000과 겹쳐 동시 실행 시 충돌한다(실제 확인).
+  - ZIP 파일명: `previously-on-{{version}}-{{browser}}.zip`. 기본값은 스코프 패키지명 때문에 `previously-onextension-…`이 된다.
+  - init 템플릿의 Popup, Content Script, 데모 에셋, 중첩 `.git`은 생성 직후 확인하고 정리했다.
+- **Verification**: 성공 (dev 서버, Chrome 자동 실행, 프로덕션 빌드, zip). Toolbar 클릭으로 Side Panel이 열리는 것도 실제 Chrome에서 사용자가 확인했다.
+
+## D-04. Chrome Side Panel [사용자 확정]
+
+- **Decision**: UI는 Side Panel에서 실행한다. Background에서 `sidePanel.setPanelBehavior({ openPanelOnActionClick: true })`를 설정하고, Manifest에 `action`과 `minimum_chrome_version: "116"`을 둔다.
+- **Reason**: 제타 채팅 화면을 가리지 않고 나란히 감상하고 플레이로 돌아갈 수 있다. setPanelBehavior는 Chrome 116+에서 지원된다.
+- **Verification**: headless Chrome 158에서 `getPanelBehavior()` → `{openPanelOnActionClick: true}` 성공. 실제 툴바 클릭도 사용자가 확인했다(성공).
+
+## D-05. 최소 Extension 권한 [사용자 확정 + Claude 제안]
+
+- **Decision**: 프로덕션 Manifest 권한은 `sidePanel`, host_permissions는 `WXT_PUBLIC_API_BASE_URL`의 origin 하나(`http://127.0.0.1:3000/*`)뿐이다. storage와 제타 권한은 기능 구현 시 추가한다.
+- **[Claude 제안]** host_permissions는 `build:manifestGenerated` hook에서 API 주소로부터 생성한다. manifest 함수는 `wxt prepare`(postinstall)에서도 평가되어, `.env`가 없는 새 clone에서 `pnpm install`이 실패했기 때문이다. hook은 실제 Manifest 생성(dev, build, zip) 때만 호출된다. hook은 기존 값을 덮어쓰지 않고 **추가**한다(덮어쓰면 WXT의 dev 서버 권한이 사라져 dev 모드가 깨진다, DEVELOPMENT_LOG #13).
+- **Trade-off**: dev 빌드에는 WXT가 리로드용으로 `tabs`, `scripting`, `http://localhost/*`를 자동 추가한다. 프로덕션 빌드에는 들어가지 않는다(확인).
+- **Verification**: 성공. 빌드된 manifest를 확인했다. headless Chrome에서 권한이 있는 `:3000`은 연결되고, 권한이 없는 `:3101`은 CORS로 차단되었다.
+
+## D-06. 서버 통신: host_permissions 사용, CORS 미적용 [Claude 제안]
+
+- **Context**: Side Panel(`chrome-extension://<id>`)에서 로컬 NestJS로 요청한다.
+- **Decision**: 서버에서 CORS를 켜지 않는다. Extension 페이지는 host_permissions에 있는 origin에 CORS 헤더 없이 요청할 수 있다.
+- **Reason**: 불필요하게 모든 Origin을 허용하지 않는다. 개발 중 Extension ID는 고정되지 않아 Origin 기반 CORS는 유지가 어렵다. CORS는 브라우저가 응답 읽기를 제한하는 장치일 뿐, 인증이나 접근 제어가 아니다.
+- **Trade-off**: 일반 웹페이지에서는 이 서버의 응답을 읽을 수 없다(의도된 동작). 서버 접근 보호(인증, Rate Limit)는 배포 전에 별도로 필요하다.
+- **Verification**: 성공. e2e 테스트에서 ACAO 헤더가 없음을 확인했고, headless Chrome에서 실제 요청이 성공하고 권한 밖 요청이 차단되는 것을 확인했다.
+
+## D-07. 개발 전용 Chrome 프로필 [사용자 확정 + Claude 제안]
+
+- **Decision**: `wxt.config.ts`의 `webExt.chromiumArgs: ['--user-data-dir=./.wxt/chrome-data']` (WXT 공식 Persist Data 방식).
+- **Reason**: 개인 프로필과 분리되고, dev를 재시작해도 제타 로그인과 chrome.storage가 유지된다. 상대 경로라 개인 절대 경로가 없고, `.wxt/`는 Git에서 제외된다. 공통 설정(wxt.config.ts)에 두어 새 개발자도 자동으로 적용된다.
+- **Trade-off**: `wxt clean`이나 `.wxt` 삭제 시 프로필도 지워진다. web-ext가 임시 `--user-data-dir`를 먼저 넘기지만, 뒤에 오는 이 값이 실제로 적용된다(렌더러 프로세스 인자와 `Default/` 생성으로 확인).
+- **Verification**: 프로필 디렉터리 생성과 적용은 성공. 재시작 후 로그인 유지는 미검증(사용자 확인 필요).
+
+## D-08. Tailwind CSS v4 + shadcn/ui, 별도 디자인 시스템 패키지 없음 [사용자 확정]
+
+- **Decision**: `@tailwindcss/vite` 플러그인을 WXT의 `vite` 옵션에 추가한다(React 모듈 설정은 그대로). `styles/globals.css`에 CSS Variables와 Semantic Token을 두고 Side Panel `main.tsx`에서만 import한다.
+- **Reason**: 빠른 UI 반복과 접근성 있는 기본 컴포넌트를 얻을 수 있다. 앱이 Extension 하나라 공통 UI나 테마 패키지는 과도하다.
+- **세부 [Claude 제안]**
+  - shadcn CLI는 WXT를 프레임워크로 인식하지 않으므로 **수동 설치 방식**을 썼다: components.json(`style: radix-nova`, `rsc: false`) + `shadcn add button`.
+  - WXT가 생성한 tsconfig `paths`가 `.wxt/` 기준 상대 경로여서 shadcn이 파일을 패키지 밖(`apps/components`)에 만들었다. `apps/extension/tsconfig.json`에 `"@/*": ["./*"]`를 명시해 해결했다.
+  - shadcn 4.24의 radix-nova Button은 `cn` npm 패키지(clsx + tailwind-merge 대체)를 import한다. 확정 스택에 맞춰 `@/lib/utils`의 `cn`으로 바꾸고 `cn` 패키지를 제거했다. CLI가 설치하지 않은 `radix-ui`와 `class-variance-authority`는 직접 설치했다.
+  - Lucide React와 Sonner는 아직 사용처가 없어 설치하지 않았다(필요할 때 추가).
+- **Trade-off**: shadcn 컴포넌트를 추가할 때마다 위의 import와 의존성 보정 여부를 확인해야 한다.
+- **Verification**: 성공. 프로덕션 CSS에서 토큰과 유틸리티 생성을 확인했다. headless Chrome에서 body 배경, muted 색, Button outline variant(32px, radius 10px, border token) 계산값을 확인했다.
+
+## D-09. Biome (ESLint + Prettier 대체) [사용자 확정]
+
+- **Decision**: 루트 `biome.json` 하나로 Lint, Format, Import 정렬을 관리하고 루트에서 통합 실행한다. Space 2, single quote, JSX double quote, semicolon, trailing comma all, lineWidth 100.
+- **Reason**: 단일 도구로 설정이 간단하고 실행이 빠르다. 반복 검증에 유리하다.
+- **세부 [Claude 제안]**
+  - 2.6에서 deprecated된 `recommended: true` 대신 `preset: "recommended"`를 쓴다.
+  - **Server override**: `style.useImportType: off`. 이 규칙이 DI 클래스 import(`HealthService`)를 "타입 전용"으로 판단하고 **Safe fix**로 `import type` 변환을 제안한다. 적용하면 데코레이터 메타데이터가 사라져 DI가 깨진다. 실제로 적용해 보니 DI 테스트 3개가 실패하고 원복하면 통과했다.
+  - **Server override**: `javascript.parser.unsafeParameterDecoratorsEnabled: true`. 이 옵션이 없으면 `@Param()`, `@Body()` 같은 파라미터 데코레이터가 파싱 오류가 난다(실제 확인).
+  - **Extension override**: React domain recommended, `useHookAtTopLevel` / `useExhaustiveDependencies` error.
+  - **Tailwind**: `nursery/useTailwindSortedClasses`를 켜고 `tailwind.stylesheet/mergeFunctions/variantFunctions`로 `cn`, `cva` 내부까지 검사한다. 이 규칙의 fix는 기본이 unsafe인데, class 순서는 CSS 적용 결과에 영향이 없어 이 규칙만 `fix: "safe"`로 재분류했다. 전역 `--unsafe`는 쓰지 않는다.
+  - **TanStack Query**: Biome 2.6의 TanStack 규칙은 모두 **nursery(실험적)**이다. domain을 recommended로 켜도 활성화되지 않으므로 `noTanstackQueryRestDestructuring`, `noTanstackQueryVoidQueryFn`, `useTanstackQueryExhaustiveDependencies`, `useTanstackQueryStableQueryClient`를 명시적으로 켰다. 공식 ESLint 플러그인과 동등하다고 가정하지 않는다.
+- **Trade-off**: nursery 규칙은 버전에 따라 바뀔 수 있다(그래서 버전 고정). WXT의 필수 의존성 `web-ext → addons-linter`가 eslint를 전이 설치하지만 프로젝트 Lint에는 쓰지 않는다.
+- **Verification**: 성공 (`pnpm lint`, `format:check`, `check`, `validate`).
+
+## D-10. TanStack Query의 역할 [사용자 확정]
+
+- **Decision**: Side Panel 루트에 `QueryClientProvider`를 둔다. 기본값: 쿼리 `refetchOnWindowFocus: false`, `retry: false`, 뮤테이션 `retry: 0`.
+- **Reason**: 서버 상태(health, 이후 Gemini 생성 Mutation)를 관리한다. Side Panel은 포커스가 자주 바뀌고, AI 생성은 자동 재시도하면 비용이 발생한다.
+- **Trade-off**: 재시도가 필요한 요청은 기능별로 명시해야 한다.
+- **Note**: chrome.storage.local 데이터는 서버 데이터와 다르게 취급한다(`repositories/`). 접근 방식은 해당 Phase에서 결정한다.
+- **Verification**: 성공. 서버 연결 확인 버튼(`enabled: false` + `refetch`)이 성공과 실패를 모두 표시한다(headless).
+
+## D-11. Chrome Storage Local [사용자 확정]
+
+- **Decision**: 저장한 이야기는 chrome.storage.local에 둔다(서버 DB와 IndexedDB 없음).
+- **Reason**: 로그인과 서버 저장소 없이 기기 안에서만 보관하고, Extension 수명주기와 함께 관리할 수 있다.
+- **Status**: 이번 Phase에서는 구현하지 않았다(`storage` 권한 미추가). 로컬 기록 보호 정책 검증 전에는 출시하지 않는다.
+
+## D-12. NestJS의 책임 범위 [사용자 확정 + Claude 제안]
+
+- **Decision**: NestJS 12, CLI 기본값인 **ESM + Vitest** 템플릿. 이번 Phase는 `GET /health`(HealthModule → Controller → Service DI)만 구현했다. DB, 인증, Swagger, Docker는 없다.
+- **[Claude 제안]**
+  - ESM 템플릿을 선택했다. Nest 12 패키지가 ESM이고, Shared도 ESM 하나만 빌드하면 되어 CJS/ESM 이중 빌드가 필요 없다.
+  - 템플릿의 oxlint, Prettier(Biome과 중복), `@nestjs/mau`, `deploy` 스크립트(특정 배포 플랫폼 종속), `AGENTS.md`, `README.md`는 제거했다. 필요한 내용은 CLAUDE.md로 옮겼다.
+  - tsconfig의 `incremental`을 제거했다. `nest build`의 `deleteOutDir`과 tsbuildinfo가 함께 쓰이면 dist가 비는 문제를 피하기 위해서다.
+  - 환경변수: `@nestjs/config`를 추가하지 않고 Node 내장 `process.loadEnvFile` + Zod로 `HOST`/`PORT`를 검증한다. `src/config/env.ts`와 `dist/config/env.js` 모두 `apps/server/.env`를 가리키므로 dev와 prod 경로가 같다. 이미 설정된 프로세스 환경변수(배포 플랫폼)가 우선한다. Gemini 연동 시 `GEMINI_API_KEY`를 Schema와 DI provider로 추가할 예정이다.
+  - dev 스크립트: `nest start --watch --exec "node --watch"`. Nest watch만 쓰면 Shared의 **타입은 그대로이고 런타임 JS만 바뀐 경우** 재시작되지 않았다(실제 확인). Node `--watch`가 import된 Shared dist 변경을 감지한다. 서버 소스 변경 시 두 번 재시작될 수 있지만 반복 테스트에서 포트 충돌은 없었다.
+- **Verification**: 성공 (단위 테스트와 e2e 테스트, dev와 prod 실행, `127.0.0.1` 바인딩, LAN IP 접근 불가 확인).
+
+## D-13. Shared 패키지 [사용자 확정 + Claude 제안]
+
+- **Decision**: `@previously-on/shared`를 ESM으로 `tsc` 빌드한다(`dist/*.js` + `.d.ts`). `exports`는 `types`와 `default` 하나씩이다. Zod Schema에서 `z.infer`로 타입을 얻는다.
+- **Reason**: Vite(Extension)와 Node ESM(Server) 모두 같은 산출물을 그대로 import할 수 있어 별도 번들러가 필요 없다.
+- **Trade-off**: 소스를 바꾼 뒤에는 빌드가 필요하다(dev에서는 `tsc --watch`가 자동 처리).
+- **Verification**: 성공. Server 런타임(`HealthResponseSchema.parse`)과 Extension 번들(`safeParse`) 모두에서 런타임 코드를 사용한다. dev 중 Shared 변경이 Server에 반영된다. Extension HMR 반영은 미검증.
+
+## D-14. 로컬 실행 우선 + 배포 확장성 [사용자 확정]
+
+- **Decision**: 지금은 `Extension → 127.0.0.1:3000 NestJS → Gemini`로 동작한다. 배포 시 바뀌는 것은 다음 세 가지다.
+  1. Extension: `apps/extension/.env.production`(또는 빌드 셸 변수)의 `WXT_PUBLIC_API_BASE_URL=https://…`. host_permissions가 자동으로 그 origin으로 바뀐다(확인).
+  2. Server: 플랫폼 환경변수 `HOST=0.0.0.0`, `PORT=<플랫폼 값>`, `GEMINI_API_KEY`.
+  3. 실행: `pnpm build:server` → `pnpm start:server` (Extension 빌드 없이 서버만 빌드되는 것을 확인).
+- **Trade-off**: 공개 서버의 보안(인증, Rate Limit, 비용 제한)은 아직 구현되지 않았다. README의 배포 전 체크리스트를 참고한다.
+- **Verification**: URL 변경 → manifest 반영은 성공. 실제 클라우드 배포는 범위 밖이다(미수행).
+
+## D-15. 커밋 규칙과 Git hook [사용자 확정 + Claude 제안]
+
+- **Context**: Biome 오류가 있는 코드나 형식이 맞지 않는 메시지가 커밋되지 않게 하고, Claude Code도 같은 규칙으로 커밋하게 한다.
+- **Decision**
+  - Git hook 관리는 **husky 9**를 쓴다(사용자 확정). `prepare: "husky"`로 설치 시 `core.hooksPath=.husky/_`가 자동 설정된다.
+  - `pre-commit`: `biome check --staged --no-errors-on-unmatched --files-ignore-unknown=true`. lint-staged는 쓰지 않는다(Biome이 staged 검사를 직접 지원).
+  - `commit-msg`: Conventional Commits 형식을 POSIX sh 정규식으로 검사한다. commitlint는 쓰지 않는다(패키지 2개 추가 대비, type과 형식 검사만 필요).
+  - type에 표준 외 **`design`**(UI·스타일 변경)을 추가했다(사용자 확정). 표준 `style`은 코드 포맷 변경 전용으로 남긴다. subject는 한국어로 쓴다.
+  - Claude Code용 `commit` 스킬: diff를 분석해 메시지를 만들고, **사용자 확인 후 커밋**한다(사용자 확정). `--no-verify` 금지.
+  - typecheck와 test는 매 커밋마다 돌리기에 느려 hook에 넣지 않았다. 스킬에서 코드 변경 커밋 전에 `pnpm validate`를 실행하도록 안내한다.
+- **Reason**: hook은 사람과 Claude 모두에게 강제되고, 스킬은 Claude의 판단 기준을 제공한다. husky는 Git 저장소가 아닌 환경(배포 빌드 등)에서 설치가 실패하지 않고 `HUSKY=0`으로 끌 수 있으며, 리뷰어에게 익숙하다.
+- **Trade-off**: `--staged`는 스테이징된 파일의 **작업 트리 내용**을 검사하므로, 일부만 스테이징한 파일은 아직 스테이징하지 않은 부분까지 검사된다. hook은 `git commit --no-verify`로 우회할 수 있으므로 최종 보증은 CI(추후)가 맡는다.
+- **Verification**: 성공. commit-msg는 16개 경우(허용 8, 거부 6, 주석 줄과 본문 포함 2) 모두 기대한 결과가 나왔다. pre-commit은 임시 index(`GIT_INDEX_FILE`)로 검증했다: 스테이징 없음과 정상 파일은 exit 0, 오류 파일(unused, any, 포맷)은 exit 1. 실제 커밋은 만들지 않았다.

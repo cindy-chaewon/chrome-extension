@@ -1,0 +1,41 @@
+# Dependencies
+node_modules/
+
+# Environment variables (keep only the examples)
+.env
+.env.*
+!.env.example
+
+# Build output
+dist/
+.output/
+*.tsbuildinfo
+
+# WXT generated files (incl. dev Chrome profile at .wxt/chrome-data) & local runner overrides
+.wxt/
+web-ext.config.ts
+stats.html
+stats-*.json
+
+
+# Turborepo local cache
+.turbo/
+
+# Test coverage
+coverage/
+
+# Logs & temp files
+logs/
+*.log
+npm-debug.log*
+pnpm-debug.log*
+tmp/
+*.tmp
+
+# OS / editor
+.DS_Store
+.idea/
+*.sw?
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
