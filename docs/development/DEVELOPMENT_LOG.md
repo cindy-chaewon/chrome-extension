@@ -327,3 +327,20 @@
   - 실제 Chrome Side Panel 화면: 미검증(사용자 확인 필요).
 - **Figma에 없어 임시로 정한 것 (사용자 확인 필요)**: 복사 Toast 문구, "저장 중" 버튼 모양(비활성 + 회전 아이콘), 섹션 제목 아이콘 색(brand/300).
 - **기록 보호 조건 제외** (사용자 확정, DECISIONS D-22): 과제 범위에서 기록 보호 조건으로 저장을 막지 않기로 했다. `PROTECTION_NOT_READY` 저장 불가 사유·배너 문구·Mock 화면을 제거하고, CLAUDE.md Product Rules, README, 기능명세서 F-11(조건 삭제)·F-48a(제외 처리), 기술 문서 §7, DECISIONS D-11·D-16·D-19·D-20 관련 문장을 고쳤다.
+
+## Phase 02-8. 마크업 4단계: 확인 모달 M-02 · M-03 — 2026-12-04
+
+- **Figma 확인 (원격 Figma MCP)**: M-02(19:836)·M-03(19:863) 모달과 노트(19:852, 19:879).
+- **shadcn 추가** (`pnpm dlx shadcn@4.24.0 add alert-dialog`): 생성기가 기존 `button.tsx` 덮어쓰기를 물어 "no"로 답했다(Button 보정 유지). 이번에도 `cn` npm 패키지가 추가되어 제거하고 import를 `@/lib/utils`로 바꿨다.
+- **수행**
+  - `components/ui/alert-dialog.tsx`: Figma 기준으로 보정 — Overlay overlay/dim(64% 검정, 블러 없음), Content bg/elevated·border/subtle·radius/xl(20px)·안쪽 20px·간격 12px, 패널 좌우 20px 여백(최대 너비 `max-w-sm`), 제목 title/md·설명 body/sm 가운데 정렬, 버튼 2개 같은 너비. 쓰지 않는 Trigger·Header·Media·Action과 애니메이션 클래스(tw-animate-css 미설치, Figma 정의 없음)는 뺐다.
+  - `components/common/confirm-dialog.tsx`: M-02·M-03 공통 확인 모달. 취소·ESC·바깥 클릭 = 취소(Figma M-03 노트), 처음 포커스는 취소 버튼, 확인 버튼은 destructive. 확인 버튼은 Radix Action(자동 닫힘)이 아닌 일반 버튼이라 확인 뒤 취소 처리가 함께 불리지 않는다. AlertDialog는 바깥 클릭으로 닫히지 않아 Overlay 클릭을 취소로 연결했다. 닫힐 때 포커스를 연 버튼으로 돌려준다(TROUBLESHOOTING 17).
+  - `recap-messages.ts`: 모달 문구(Figma)와 삭제 Toast "지난 이야기를 삭제했어요."(M-02 노트).
+  - `ScreenActions`에 closeDialog·confirmDelete·confirmUnsavedExit 추가, RESULT(M-03)·SAVED_DETAIL(M-02)에 연결.
+  - 개발 메뉴: Mock 화면의 모달 열림을 덮어써서 삭제하기 → M-02, 미저장 S-06 뒤로가기 → M-03, 취소·ESC·바깥 클릭 → 닫힘, M-02 삭제하기 → 닫힘 + Toast를 직접 확인할 수 있다. 실제 화면 전환·삭제는 Phase 05.
+- **검증**
+  - `pnpm validate`: 성공(shared 98, server 5, extension 49 테스트). 프로덕션 빌드에 개발 메뉴·Mock 문자열 없음: 성공.
+  - headless Chrome(CDP, 360×720)에서 M-02·M-03을 Figma와 비교: 모달 너비 320px(좌우 20px), radius 20px, 안쪽 20px, 간격 12px, Overlay `rgba(0,0,0,0.64)`, 문구·버튼: 성공.
+  - 상호작용: `role="alertdialog"`·`aria-labelledby`·`aria-describedby` 연결, 처음 포커스 취소, Tab 포커스 가둠, ESC·바깥 클릭·취소로 닫힘, 닫힌 뒤 삭제하기 버튼으로 포커스 복귀, M-02 확인 시 삭제 Toast, 미저장 S-06 뒤로가기 → M-03 / 저장 완료 S-06 뒤로가기 → 모달 없음: 성공.
+  - 실제 Chrome Side Panel 화면: 미검증(사용자 확인 필요).
+- **Phase 05로 넘긴 것 (M-02 노트)**: 삭제 처리 중 중복 실행 방지, 삭제 실패 시 기존 기록 유지 + 오류 안내(문구 Figma에 없음), 마지막 기록 삭제 시 S-03 Empty.
