@@ -2,7 +2,7 @@
 
 - 기준: 최종 기능명세서 v3.0(2026-12-04 Figma 기준 수정분 포함: F-11, F-16, F-34~36 오류 유형별 처리, F-47, F-48a) / 최종 Figma S-01~S-07, M-02·M-03 / 2026-12-03~04 제타 Technical PoC
 - 상태: 기술 설계 초안. 기존 DOM 콘솔 PoC 관찰과 신규 구현 제안을 구분한다. Gemini 실제 호출, WXT iframe 연결 및 최종 완료 판정은 미검증.
-- 표기: **[관찰]** = 기존 PoC에서 실제로 확인한 사실, **[설계 제안]** = 아직 구현·검증하지 않은 설계. 2026-12-04 보완분(§3 범위 표기, §4 Schema 설계 보완, §5 입력 크기, §6 저장 상태, §7 기록 보호, §8 Chrome 검증 체크리스트)은 모두 [설계 제안]이며 코드는 아직 없다.
+- 표기: **[관찰]** = 기존 PoC에서 실제로 확인한 사실, **[설계 제안]** = 아직 구현·검증하지 않은 설계. 2026-12-04 보완분(§3 범위 표기, §4 Schema 설계 보완, §5 입력 크기, §6 저장 상태, §7 기록 보호, §8 Chrome 검증 체크리스트)은 모두 [설계 제안]이다. 그중 §4 Shared Schema·Extension 상태 타입·Mock Data는 2026-12-04 Phase 02에서 구현했다(DEVELOPMENT_LOG Phase 02-4). 실제 제타·Gemini·chrome.storage 연동은 아직 없다.
 - Figma: https://www.figma.com/design/LczkpQb3LBJxet1Ts7MLDi/?node-id=19-2
 - 이 문서는 최신 제품 범위와 충돌하는 과거 StorySpace, 대표 이미지, lastDialogue, 임시 결과 복구를 대체한다. 기존 PoC 원본은 관찰 기록으로 보존한다.
 
@@ -176,7 +176,7 @@ type SavedRecap = GeneratedRecap & { savedAt: string };
 
 MessageBlock 구조를 AI 입력에 그대로 보존하는 것은 이번 설계 제안이다. 과거 단일 role/message 평탄화 예시보다 한 답변 안의 복수 화자·내레이션을 유지하기 좋다. 입력에는 Message ID, timestamp, observedIndex, roomId, runId, 계정/인증 정보, HTML을 포함하지 않는다. 배열 순서로 대화 순서를 전달한다. Room ID/생성일/저장일/범위는 모델이 생성하지 않는다. Coverage의 날짜는 선택 범위 실제 첫/끝 메시지 시각이 불명확하면 각각 null. 생성 결과 ID는 한 번만 발급하고 저장 시 같은 ID 사용.
 
-### Schema 설계 보완 [설계 제안, 미구현]
+### Schema 설계 보완 [구현: Phase 02-4, `packages/shared/src/recap/`]
 
 위 계약을 Shared Zod Schema로 옮길 때의 구성과 검증 규칙이다. Zod Schema가 원본이고 타입은 `z.infer`로 얻는다.
 
@@ -227,7 +227,7 @@ MessageBlock 구조를 AI 입력에 그대로 보존하는 것은 이번 설계 
 - 화면 상태: 현재 화면과 그 화면의 데이터를 묶은 discriminated union (DECISIONS D-18)
 - 저장 상태: `IDLE` / `SAVING` / `SAVED` / `FAILED` / `UNAVAILABLE { reason }` (§6)
 
-### Mock Data 원칙 [설계 제안, 미구현]
+### Mock Data 원칙 [구현: Phase 02-4, `apps/extension/mocks/`. 개발용 화면 전환 도구는 아직 없음]
 
 - 위치: `apps/extension/mocks/` (UI 컴포넌트 밖). 모든 Mock은 모듈 로드 시 Shared Schema로 `parse`해 Schema와 어긋나면 즉시 실패한다.
 - 내용: Figma의 가상 이야기("폐급 스파이들 / 거짓말로 시작된 동맹")를 바탕으로 한 가상 데이터. **실제 사용자 대화는 쓰지 않는다.**

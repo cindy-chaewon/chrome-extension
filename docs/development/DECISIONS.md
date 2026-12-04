@@ -195,3 +195,16 @@ PREVIOUSLY ON의 기술 의사결정 기록. 각 항목에 결정 주체를 표�
 - **입력 크기**: HTTP 본문 한도와 Gemini 입력량 한도를 구분하고, 구체 상한은 Phase 04 실측과 모델 제약으로 정한다.
 - **Chrome 검증 우선순위**: P0 = iframe 통신, 대화 수집, 메시지 정확성, 날짜 필터링, 완료 판정, 세션 격리, Gemini 응답 검증. 자동 스크롤 이용정책과 외부 AI 데이터 처리 조건을 확인하기 전에는 실제 사용자 대화의 수집·외부 전송을 활성화하지 않는다.
 - **Status**: 문서 반영만 했다(`docs/technical/recap-technical-specification.md`). 구현·검증 전.
+
+## D-20. Shared Schema·Mock 구현 세부 [Claude 제안]
+
+- **Context**: Phase 02에서 기술 문서 §4 설계를 구현했다. 문서에 정해지지 않았던 세부를 정해야 했다.
+- **Decision**
+  - KST 날짜는 +9시간 고정 오프셋으로 계산한다(`Intl` 없이). 미래 날짜 판단은 검증 시점마다 `getKstToday()`를 호출한다.
+  - 빈 문자열 검증은 `/\S/` 정규식으로 하고 값을 trim하지 않는다(원문·생성 결과 보존).
+  - 서버로 보내는 입력(`GenerateRecapRequest`와 하위 메시지)만 strict object로 정의 외 키를 거부한다. 응답·저장 데이터는 일반 object다.
+  - `GeneratedRecap`은 CUSTOM 범위일 때 포함된 메시지 시각의 KST 날짜가 선택 기간 안인지 검증한다.
+  - 저장 불가 사유는 `STORAGE_FULL`(S-06-D)과 `PROTECTION_NOT_READY`(기록 보호 조건 검증 전) 두 가지로 둔다. 인증·잠금 관련 타입은 만들지 않는다(D-19).
+  - Vitest를 shared뿐 아니라 extension에도 추가한다. Mock과 화면 규칙이 extension에 있기 때문이다.
+  - S-05 오류 사용자 문구는 아직 정하지 않는다. Figma 예시가 하나뿐이라 마크업 단계에서 Figma 기준으로 정한다.
+- **Trade-off**: 한국이 일광절약시간을 다시 도입하면 고정 오프셋을 고쳐야 한다. Extension Vitest는 Node 환경이라 Chrome API와 jitless CSP 동작은 검증하지 않는다.

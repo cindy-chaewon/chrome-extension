@@ -237,3 +237,33 @@
 - **함께 수정**: `docs/technical/README.md`(문서 목록), 루트 README 문서 목록·프로젝트 구조.
 - **보고만 한 항목**: Figma S-02 "현재 플레이 중인 **플롯**" vs S-03 "현재 플레이 중인 **이야기**" 문구 불일치.
 - **검증**: `pnpm check` 성공(Biome가 기술 문서의 Markdown 표 정렬만 바꿈, 내용 변경 없음). 문서의 화면·기능 ID를 기능명세서와 대조했다. 체크리스트 항목은 모두 미검증 상태로 기록했다.
+
+---
+
+## Phase 02-4. Shared Schema · 상태 타입 · Mock Data — 2026-12-04
+
+- **목적**: 기술 문서 §4에서 정한 구조로 Shared Schema(Zod 원본, `z.infer` 타입), Extension 전용 상태 타입, Mock Data, Vitest를 구현한다. UI 마크업, 제타 연동, 서버 생성 API, Gemini, chrome.storage는 범위 밖이다.
+- **Shared** (`packages/shared/src/recap/`)
+  - `range.ts`: `CalendarDateSchema`(형식 + 실제 존재하는 날짜), `RequestedRangeSchema`(ALL | CUSTOM, start ≤ end, 같은 날 허용, 종료일이 KST 오늘 이후면 거부), `CoveredPeriodSchema`(ISO 시각 | null, startAt ≤ endAt, messageCount ≥ 1), `toKstDate`·`getKstToday`·`isValidCalendarDate`. 미래 판단은 Schema 선언 시점이 아니라 검증할 때마다 현재 시각으로 계산한다. KST는 일광절약시간이 없어 +9시간 고정 오프셋으로 계산한다.
+  - `content.ts`: Highlight 6유형, `RecapItem`, `Highlight`(항목 1~3), `RecapContent`(narrative 2~5, highlights 0~2·유형 중복 금지, unfinishedStories 0~3). 문자열은 공백만 있으면 거부하되 값은 바꾸지 않는다(trim 안 함).
+  - `message.ts`: `Paragraph`·`MessageBlock`·`RecapInputMessage`. strict object로 ID·시각·HTML·Room ID 같은 정의 외 키를 거부한다.
+  - `api.ts`: `GenerateRecapRequest`(strict, 메시지 1개 이상), `GenerateRecapResponse`(content + createdAt), 오류 코드 13개, 발생 위치(COLLECTION/SERVER/CLIENT), 오류 응답 `{ code, message }`.
+  - `stored.ts`: `GeneratedRecap`(UUID id, schemaVersion 1, CUSTOM이면 포함된 메시지의 KST 날짜가 선택 기간 안), `SavedRecap`(+savedAt ≥ createdAt).
+  - `text.ts`: 공통 `NonBlankStringSchema`. 기존 Health export와 ESM 빌드는 유지했다.
+  - Gemini용 JSON Schema는 Phase 04, DOM 수집 타입(CollectedMessage 등)은 Phase 03으로 미뤘다.
+- **Extension 상태 타입** (브라우저 API·전역 상태·라우터 없음)
+  - `features/room/room-context.ts`: `RoomContext`(S-01 4상태 + READY{roomId, plotTitle|null, dateSelection, firstPlayDate}).
+  - `features/range/range-selection.ts`: S-02 입력(`RangeSelection`), 화면 오류 코드와 Figma 문구, `validateRangeSelection`(누락·역순·미래·최초 플레이일 이전·날짜 선택 불가).
+  - `features/recap/recap-error.ts`: `RecapError{code, source}`와 오류 코드 → S-05 액션 매핑(기능명세서 오류 유형별 처리 표). CONTEXT_CHANGED는 액션 없이 작업 종료 + Toast.
+  - `features/recap/recap-states.ts`: S-05 `GenerationState`, S-05 순환 문구, S-06 `SaveState`(UNAVAILABLE reason: STORAGE_FULL | PROTECTION_NOT_READY), S-03 `SavedListState`.
+  - `features/navigation/screen.ts`: 화면 discriminated union(D-18). M-02·M-03은 해당 화면의 `dialog` 필드.
+- **Mock** (`apps/extension/mocks/`, Figma 가상 이야기 "폐급 스파이들", 실제 대화 없음): 콘텐츠 6종(6개 Highlight 유형 모두 포함), 범위 4종 + 포함 기간, S-06 생성 결과 2종, S-03 목록 3개(Figma 카드), S-01 4상태, 화면별 상태(S-02 범위 선택·오류, S-03 목록·빈 목록·로딩·오류, S-05 진행·오류 코드 13개, S-06 전체·선택 섹션 없음·저장 중·저장 완료·저장 실패·저장 불가 2종·M-03, S-07 상세·M-02). 도메인 Mock은 모듈 로드 시 Shared Schema로 `parse`한다. 앱 코드에서 import하지 않으므로 프로덕션 번들에 들어가지 않는다.
+- **Vitest**: shared와 extension에 `vitest ^4.1.2`(server와 같은 버전, lock 4.1.12) devDependency와 `test` 스크립트를 추가했다. shared 테스트 파일은 `tsconfig.build.json`에서 이미 제외되어 dist에 들어가지 않는다.
+  - Extension에도 Vitest를 추가했다(요청은 shared). Mock이 Extension에 있어 Mock ↔ Schema 일치와 화면 규칙을 검증하려면 Extension에서 테스트해야 했기 때문이다. WXT 플러그인 없이 `@` alias만 설정했다.
+- **검증**
+  - shared 테스트 98개, extension 38개, server 5개: 성공.
+  - `pnpm validate`(check → typecheck → test → build): 성공(exit 0). root `pnpm test`가 turbo로 세 패키지 테스트를 모두 실행한다.
+  - 프로덕션 빌드(`.output/chrome-mv3`)에서 Mock 문자열("거짓말로 시작된 동맹", "mock-room", "폐급 스파이들") 검색: 없음(성공).
+  - server에서 `@previously-on/shared` 런타임 import(30개 export): 성공. extension은 typecheck와 Vitest에서 import: 성공.
+  - Biome `check:fix`는 포맷과 import 정렬만 바꿨다.
+- **미검증**: Side Panel 런타임(jitless 환경)에서 Mock parse. 아직 화면에서 Mock을 쓰지 않는다. Chrome GUI 확인 없음.
