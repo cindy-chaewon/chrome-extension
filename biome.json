@@ -13,7 +13,8 @@
       "!**/.output",
       "!**/dist",
       "!**/.turbo",
-      "!**/coverage"
+      "!**/coverage",
+      "!apps/extension/assets/images"
     ]
   },
   "formatter": {

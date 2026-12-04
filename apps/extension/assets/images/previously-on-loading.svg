@@ -1,0 +1,46 @@
+<svg width="160" height="120" viewBox="0 0 160 120" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="지난 이야기를 엮고 있어요">
+  <style>
+    .bubble { opacity: 0; transform-box: fill-box; transform-origin: center; animation: weave 2.4s cubic-bezier(.45,.05,.35,1) infinite; }
+    .b2 { animation-delay: .8s; }
+    .b3 { animation-delay: 1.6s; }
+    .glow { transform-box: fill-box; transform-origin: center; animation: glow 2.4s ease-in-out infinite; }
+    .page-line { stroke-dasharray: 34; stroke-dashoffset: 34; animation: write 2.4s ease-in-out infinite; }
+    .l2 { animation-delay: .8s; }
+    .spark { transform-box: fill-box; transform-origin: center; animation: twinkle 2.4s ease-in-out infinite; }
+    .s2 { animation-delay: .6s; } .s3 { animation-delay: 1.2s; }
+    @keyframes weave {
+      0%   { opacity: 0; transform: translate(0, -10px) scale(.9); }
+      18%  { opacity: 1; transform: translate(0, 0) scale(1); }
+      62%  { opacity: 1; transform: translate(var(--dx), 30px) scale(.8); }
+      82%  { opacity: 0; transform: translate(var(--dx), 44px) scale(.4); }
+      100% { opacity: 0; transform: translate(var(--dx), 44px) scale(.4); }
+    }
+    @keyframes glow { 0%,100% { opacity: .18; transform: scaleX(.85); } 50% { opacity: .42; transform: scaleX(1.1); } }
+    @keyframes write { 0% { stroke-dashoffset: 34; } 60%,100% { stroke-dashoffset: 0; } }
+    @keyframes twinkle { 0%,100% { opacity: .2; transform: scale(.6); } 50% { opacity: 1; transform: scale(1); } }
+    @media (prefers-reduced-motion: reduce) { .bubble, .glow, .page-line, .spark { animation: none; opacity: 1; stroke-dashoffset: 0; } }
+  </style>
+  <ellipse class="glow" cx="80" cy="78" rx="34" ry="8" fill="#8E6BFF" fill-opacity="0.9"/>
+  <path d="M80 104C66 96 48 95 34 99V71C48 67 66 68 80 76Z" fill="#25252B" stroke="#BBA8FF" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M80 104C94 96 112 95 126 99V71C112 67 94 68 80 76Z" fill="#25252B" stroke="#BBA8FF" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M80 76V104" stroke="#BBA8FF" stroke-width="1.5"/>
+  <path class="page-line" d="M42 80C52 77.5 62 78 72 82" stroke="#8E6BFF" stroke-width="2" stroke-linecap="round"/>
+  <path class="page-line l2" d="M88 82C98 78 108 77.5 118 80" stroke="#8E6BFF" stroke-width="2" stroke-linecap="round"/>
+  <g class="bubble" style="--dx: 22px">
+    <rect x="30" y="22" width="40" height="20" rx="10" fill="#8E6BFF"/>
+    <path d="M38 42L36 48L44 42Z" fill="#8E6BFF"/>
+    <path d="M39 32H61" stroke="white" stroke-width="2.4" stroke-linecap="round"/>
+  </g>
+  <g class="bubble b2" style="--dx: -22px">
+    <rect x="90" y="16" width="40" height="20" rx="10" fill="#FF7AB6"/>
+    <path d="M122 36L124 42L116 36Z" fill="#FF7AB6"/>
+    <path d="M99 26H121" stroke="white" stroke-width="2.4" stroke-linecap="round"/>
+  </g>
+  <g class="bubble b3" style="--dx: 0px">
+    <rect x="66" y="10" width="28" height="16" rx="8" fill="#BBA8FF"/>
+    <path d="M72 18H88" stroke="#25252B" stroke-width="2" stroke-linecap="round"/>
+  </g>
+  <path class="spark" d="M24 58L25.5 61.5L29 63L25.5 64.5L24 68L22.5 64.5L19 63L22.5 61.5Z" fill="#BBA8FF"/>
+  <path class="spark s2" d="M138 44L139.2 46.8L142 48L139.2 49.2L138 52L136.8 49.2L134 48L136.8 46.8Z" fill="#FF7AB6"/>
+  <path class="spark s3" d="M112 54L112.9 56.1L115 57L112.9 57.9L112 60L111.1 57.9L109 57L111.1 56.1Z" fill="#BBA8FF"/>
+</svg>

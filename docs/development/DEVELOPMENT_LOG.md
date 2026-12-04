@@ -213,3 +213,16 @@
   - headless Chrome(프로덕션 빌드, 360px): body 배경 `rgb(21,21,22)`, 글자 `rgb(243,243,246)`, 14px/22.4px, Pretendard, `keep-all`, muted `rgb(163,163,174)`, 콘솔 오류 0건: 성공.
   - 실제 Chrome Side Panel 화면: 성공(사용자 확인, 어두운 배경으로 표시).
 - **영향**: 기존 Button은 `rounded-lg`라 radius가 10px → 14px로 바뀌었다. 버튼 모양은 컴포넌트 단계에서 Figma와 맞춘다.
+
+---
+
+## Phase 02-2. 브랜드 에셋 — 2026-12-04
+
+- **Figma 확인 (원격 Figma MCP)**: Logo/Mark(25:5), Logo/Full(25:11), Loading/StoryWeave(25:21)의 `get_design_context`. Loading/StoryWeave에는 정지 화면만 있고 모션 정보가 없었다(`get_metadata`에 `hasMotion` 없음). 컴포넌트 설명에 "개발용 애니메이션 SVG: previously-on-loading.svg (2.4s 루프)"가 적혀 있어 사용자에게 파일을 받았다.
+- **추가 파일** (`apps/extension/assets/images/`)
+  - `logo-mark.svg`: Figma에서 내려받은 원본 그대로(48×48, brand/500 → accent/pink 그라데이션).
+  - `previously-on-loading.svg`: 사용자 제공 애니메이션 SVG(160×120, 내장 CSS keyframes 2.4s, `prefers-reduced-motion` 대응). Figma 정지 화면 SVG는 쓰지 않아 넣지 않았다.
+- **Logo/Full**은 심볼 24px + 텍스트 워드마크("PREVIOUSLY" foreground, "ON" accent-foreground)라 이미지가 아니라 컴포넌트로 만든다. Figma 워드마크 글꼴은 Noto Sans KR 임시 적용 상태이므로 Pretendard로 구현한다(Figma 메모).
+- **검증**: headless Chrome에서 `<img>`로 넣은 로딩 SVG를 0.3초와 1.2초에 캡처해 장면이 바뀌는 것을 확인: 성공. 화면에 연결하는 것은 컴포넌트 단계에서 한다.
+- **문제**: `pnpm check`가 `logo-mark.svg`에서 `a11y/noSvgWithoutTitle` 오류로 실패했다. Biome 2.6이 `.svg` 파일도 HTML로 검사한다.
+- **해결**: `biome.json`의 `files.includes`에서 `apps/extension/assets/images`를 제외했다. 이 폴더의 SVG는 Figma·사용자 제공 원본을 수정 없이 보관하는 에셋이고 `<img alt>`로 사용하므로, 접근성 텍스트는 사용하는 쪽의 `alt`가 맡는다(`<img>` 안 SVG의 `<title>`은 보조기술에 노출되지 않음). 소스 코드 규칙은 바꾸지 않았다. 재검증 `pnpm check`: 성공.

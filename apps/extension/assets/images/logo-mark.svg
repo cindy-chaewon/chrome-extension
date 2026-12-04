@@ -1,0 +1,14 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="mark">
+<path id="Vector" d="M15 4H33C35.9174 4 38.7153 5.15893 40.7782 7.22183C42.8411 9.28473 44 12.0826 44 15V27C44 29.9174 42.8411 32.7153 40.7782 34.7782C38.7153 36.8411 35.9174 38 33 38H21L12.5 44.5V37.6C10.1008 37.0402 7.959 35.6912 6.41777 33.7692C4.87655 31.8472 4.02515 29.4635 4 27V15C4 12.0826 5.15893 9.28473 7.22183 7.22183C9.28473 5.15893 12.0826 4 15 4Z" fill="url(#paint0_linear_0_4)"/>
+<path id="Vector_2" d="M17.1 15.8C17.1 14.8059 16.2941 14 15.3 14C14.3059 14 13.5 14.8059 13.5 15.8V26.2C13.5 27.1941 14.3059 28 15.3 28C16.2941 28 17.1 27.1941 17.1 26.2V15.8Z" fill="white"/>
+<path id="Vector_3" d="M28.6 14.8L19.8 21L28.6 27.2V14.8Z" fill="white" stroke-width="1.6" stroke-linejoin="round" stroke="white"/>
+<path id="Vector_4" d="M36 14.8L27.2 21L36 27.2V14.8Z" fill="white" fill-opacity="0.85" stroke-width="1.6" stroke-linejoin="round" stroke="white" stroke-opacity="0.85"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_4" x1="4" y1="4" x2="44" y2="44" gradientUnits="userSpaceOnUse">
+<stop stop-color="#8E6BFF"/>
+<stop offset="1" stop-color="#FF7AB6"/>
+</linearGradient>
+</defs>
+</svg>
