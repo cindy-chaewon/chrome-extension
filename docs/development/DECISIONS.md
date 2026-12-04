@@ -158,7 +158,7 @@ PREVIOUSLY ON의 기술 의사결정 기록. 각 항목에 결정 주체를 표�
   - 문서 기준: 제품 기능·동작은 기능명세서, 시각·레이아웃·화면 상태·인터랙션은 Figma, 지속 규칙은 CLAUDE.md, 스택·구현 현황·실행 방법은 실제 저장소. 기능명세서와 Figma가 충돌하면 임의로 정하지 않고 보고한다.
   - 첫 대조에서 나온 불일치는 사용자가 **Figma를 기준**으로 확정했고, 기능명세서를 Figma에 맞게 고쳤다(DEVELOPMENT_LOG Phase 01-4).
   - 별도 AI 전송 동의 모달·체크박스를 두지 않고 생성 버튼 아래에서 Google Gemini 전달 사실을 안내한다(Figma 문구 채택). 실제 이용 환경의 동의·데이터 처리 요건이 충족되지 않으면 실제 대화를 외부 AI에 보내지 않는다.
-  - 자동 스크롤 수집을 기본 구현 목표로 한다. 기술 안정성과 이용정책상 허용 여부는 Phase 03에서 검증한다.
+  - 자동 스크롤 수집을 기본 구현 목표로 한다. 기술 안정성과 이용정책상 허용 여부는 Phase 03에서 검증한다. → D-24에서 과제 범위는 구현·활성화로 변경.
   - 다크 테마 기본, 테마 전환 없음. UI는 Phase 02에서 Mock Data로 먼저 마크업한다.
   - 개발 순서: 01 Initialization → 02 UI Markup & Component → 03 Zeta Integration & Collection → 04 Gemini & Server Integration → 05 Feature Integration → 06 QA & UI Refinement → 07 Submission. 서버 배포는 핵심 기능 이후 필요 시 별도로 한다.
   - ~~저장·조회 기능은 안전한 로컬 기록 보호 정책이 검증되기 전에는 실제 사용자에게 활성화하지 않는다.~~ → D-22로 변경.
@@ -193,7 +193,7 @@ PREVIOUSLY ON의 기술 의사결정 기록. 각 항목에 결정 주체를 표�
 - **기록 보호**: Locked 전용 화면은 MVP에서 제외되었다. 잠금 화면, 비밀번호, PIN, 회원가입, 인증 시스템과 관련 Schema를 추가하지 않는다. 실제 저장·조회의 안전한 접근 조건은 Phase 05에서 검토하고(→ D-22에서 과제 범위 제외로 변경), Room ID는 인증 수단으로 보지 않는다. 마크업에서는 Mock Data로 모든 저장 관련 UI 상태를 확인한다.
 - **Schema 검증**: Zod 원본 + `z.infer`, shared에 Vitest 추가(구현 단계), 모든 Mock은 Schema로 검증. Gemini용 JSON Schema와 서버 최종 Zod 조건은 다를 수 있고, SDK·JSON Schema 호환은 Phase 04에서 검증한다.
 - **입력 크기**: HTTP 본문 한도와 Gemini 입력량 한도를 구분하고, 구체 상한은 Phase 04 실측과 모델 제약으로 정한다.
-- **Chrome 검증 우선순위**: P0 = iframe 통신, 대화 수집, 메시지 정확성, 날짜 필터링, 완료 판정, 세션 격리, Gemini 응답 검증. 자동 스크롤 이용정책과 외부 AI 데이터 처리 조건을 확인하기 전에는 실제 사용자 대화의 수집·외부 전송을 활성화하지 않는다.
+- **Chrome 검증 우선순위**: P0 = iframe 통신, 대화 수집, 메시지 정확성, 날짜 필터링, 완료 판정, 세션 격리, Gemini 응답 검증. 자동 스크롤 이용정책과 외부 AI 데이터 처리 조건을 확인하기 전에는 실제 사용자 대화의 수집·외부 전송을 활성화하지 않는다(→ 수집은 D-24로 변경, 외부 전송은 Phase 04).
 - **Status**: 문서 반영만 했다(`docs/technical/recap-technical-specification.md`). 구현·검증 전.
 
 ## D-20. Shared Schema·Mock 구현 세부 [Claude 제안]
@@ -237,3 +237,32 @@ PREVIOUSLY ON의 기술 의사결정 기록. 각 항목에 결정 주체를 표�
   - Toast: 만들기 취소 "지난 이야기 만들기를 취소했어요.", 채팅방 변경 "채팅방이 바뀌어 지난 이야기 만들기를 멈췄어요."
   - 액션이 하나뿐인 오류(범위 다시 선택만, 돌아가기만)는 그 버튼을 주 버튼(default)으로 둔다.
 - **Reason**: 같은 레이아웃에서 문구만 바꾸는 Figma 원칙을 따르고, 사용자가 다음에 할 일(다시 시도·기간 변경·나중에 다시)을 설명에서 바로 알 수 있게 했다.
+
+## D-24. 자동 스크롤 수집을 과제 범위에서 구현·활성화 [사용자 확정]
+
+- **Context**: D-11·D-19는 자동 스크롤 수집의 제타 이용정책상 허용 여부를 Phase 03에서 확인하고, 확인 전에는 실제 사용자 대화 수집을 활성화하지 않도록 했다. Phase 03 계획 중 제타 이용약관·운영정책 원문을 찾으려 했으나 접근하지 못했다(`zeta-ai.io/ko/terms`, `/terms`, `/ko/policy` 404, 홈페이지에서 약관 링크 미노출, 2026-12-05).
+- **Decision**: 이 과제는 실제 배포가 아니라 제타 플러그인 팀에서 어떻게 일하는지를 보여 주는 과제이므로, 기술적으로 가능하면 자동 스크롤 수집을 구현하고 활성화한다. 약관 확인 결과가 아니라 과제 범위의 판단이다.
+- **유지하는 원칙**: DOM 기반 수집만 한다(제타 내부 API·인증 토큰·쿠키 미사용). 사용자가 생성을 요청했을 때만, 현재 채팅방과 선택 범위만 수집한다. 원본 대화는 영구 저장하지 않는다. 수집 후 가능한 경우 원래 스크롤 위치로 복원한다. 실제 대화는 Git·fixture에 넣지 않는다.
+- **범위 밖**: 외부 AI(Gemini)로 실제 대화를 보내는 데이터 처리 조건은 Phase 04에서 따로 다룬다.
+- **Trade-off**: 이용정책상 허용 여부가 확인되지 않은 상태다. README에 알려진 제한으로 밝히고(Phase 07), 실제 배포 전에는 제타 정책을 다시 검토한다.
+
+## D-25. 제타 프레임 통신: Service Worker 없이 Side Panel이 직접 [Claude 제안]
+
+- **Context**: 기술 문서 §2는 Background가 `sender.frameId`로 채팅 프레임 목록을 관리하는 구조를 제안했다. MV3 Service Worker는 약 30초 쉬면 멈추고, 그러면 메모리 목록이 사라져 `storage.session`과 재등록 처리가 필요하다.
+- **Decision**:
+  - Side Panel이 `tabs.sendMessage(tabId, CHAT_FRAME_HELLO)`로 탭의 모든 프레임에 묻는다. 채팅 프레임만 `runtime.sendMessage(CHAT_FRAME_HERE)`로 답하고, Side Panel은 `sender.frameId`·`documentId`로 프레임을 안다.
+  - 짧은 요청은 `tabs.sendMessage(…, { frameId })`, 오래 걸리는 수집은 `tabs.connect(…, { frameId })` Port로 Side Panel과 프레임이 직접 주고받는다. Background는 툴바 클릭 → Side Panel 열기만 맡는다.
+  - Manifest: `host_permissions`에 `https://zeta-ai.io/*`, `https://frame.pingpong.ai/*`를 추가한다. `tabs`·`storage`·`webNavigation` 권한은 추가하지 않는다(제타가 아닌 탭은 URL이 보이지 않으므로 NOT_ZETA로 본다).
+  - 메시지는 Extension 전용 Zod Schema(`features/zeta/messages.ts`)로 받는 쪽에서 검증한다.
+- **Reason**: Service Worker 수명과 상태 복구 문제를 없앤다. 패널을 닫으면 Port가 끊겨 수집 중단을 바로 알 수 있다. 권한이 가장 적다.
+- **Trade-off**: 채팅 프레임 찾기에 짧은 대기(500ms)가 필요하다. 패널이 닫혀 있는 동안의 프레임 변화는 추적하지 않고, 패널을 열거나 탭·경로가 바뀔 때 다시 찾는다.
+
+## D-26. 메시지 파서 테스트에 happy-dom 사용, 판단 근거가 없으면 UNKNOWN [사용자 확정 · Claude 제안]
+
+- **Context**: 03-3 메시지 파서는 제타 채팅 iframe의 DOM을 받아 구조로 바꾸는 함수다. Vitest는 Node에서 돌고 Node에는 DOM이 없다. 또 콘솔로 확인한 구조에는 지문·대사를 가를 근거가 있는 곳(캐릭터 `p > em`)과 없는 곳(사용자 메시지의 맨 텍스트)이 섞여 있다.
+- **Decision**:
+  - `happy-dom`을 extension devDependency로 추가하고, DOM이 필요한 테스트 파일에만 `// @vitest-environment happy-dom`을 붙인다(사용자 확정 2026-12-05). 배포 번들에는 들어가지 않는다.
+  - 테스트 fixture는 콘솔로 확인한 구조(클래스·중첩)를 흉내 낸 가상 HTML만 쓴다. 실제 대화는 넣지 않는다.
+  - 파서는 근거가 있을 때만 값을 정한다. 사용자 메시지의 문단 종류, 화자 이름이 없는 말풍선의 역할은 UNKNOWN으로 둔다. 리롤인데 현재 슬라이드를 못 찾거나 글자 없는 요소(이미지 등)가 있으면 `hasUnparsedContent`로 표시하고 추측해서 채우지 않는다.
+- **Reason**: jsdom보다 가볍고 빠르다. 전체 테스트 환경을 바꾸지 않아 기존 순수 함수 테스트에 영향이 없다. 추측으로 채운 값은 AI가 사실처럼 해석할 수 있어 "창작하지 않는다" 원칙과 어긋난다.
+- **Trade-off**: happy-dom은 실제 Chrome과 세부 동작이 다를 수 있다. 실제 제타 DOM에서의 동작은 개발 빌드의 "보이는 메시지 파싱" 확인으로 따로 검증한다.

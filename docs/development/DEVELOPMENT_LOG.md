@@ -419,3 +419,66 @@
 
 - **검증**: 사용자가 `pnpm dev`의 개발용 Chrome에서 툴바 아이콘으로 Side Panel을 열고, DEV 화면 메뉴로 마크업 1~7단계 화면(S-01 ~ S-07, M-02, M-03)과 상호작용을 확인했다: 성공(사용자 보고).
 - **범위**: Mock 데이터로 본 화면 모양과 동작이다. 실제 제타 채팅방 인식·대화 수집·Gemini 생성·chrome.storage 저장은 아직 없다(Phase 03~05). 배포용 빌드의 Side Panel은 따로 확인하지 않았다.
+
+## Phase 03-0. 자동 스크롤 정책 결정과 DOM 구조 확인 — 2026-12-05
+
+- **정책**: 제타 이용약관·운영정책 원문에 접근하지 못했다(`/ko/terms`, `/terms`, `/ko/policy` 404). 사용자 결정으로 과제 범위에서는 기술적으로 가능하면 자동 스크롤 수집을 구현·활성화한다(DECISIONS D-24). CLAUDE.md와 기술 문서 §7·§8을 함께 고쳤다.
+- **DOM 구조 확인**: 사용자가 본인 테스트 방에서 DevTools 콘솔로 구조만 확인했다(본문 미출력). 결과는 기술 문서 §2 "사용자 콘솔 구조 확인" 표에 정리했다.
+  - 채팅 iframe `frame.pingpong.ai/v1/index.html#run&host&locale`, `warm.html` 별도
+  - 스크롤 영역이 `flex-col-reverse`라 위로 갈수록 `scrollTop`이 음수
+  - 코드 스크롤로 과거 메시지가 불러와지고, 10회·5초에 31개를 빈 번호 없이 수집, 맨 위 `first-guide`
+  - 사용자 메시지는 `.chat`에 `p` 없이 텍스트, 리롤은 `.swiper-slide-active`, 플롯 제목은 iframe 안 `span.title16`
+  - ID 기반 시각이 실제 대화 시각과 맞음(사용자 확인)
+
+## Phase 03-1. Manifest · Content Script · 프레임 통신 — 2026-12-05
+
+- **수행**
+  - `wxt.config.ts`: host_permissions에 `https://zeta-ai.io/*`, `https://frame.pingpong.ai/*` 추가. 그 밖의 권한은 추가하지 않았다.
+  - `entrypoints/zeta-page.content.ts`(제타 top): 경로와 채팅 iframe run 값만 응답, SPA 경로 변경 알림. 스타일 주입 없음.
+  - `entrypoints/chat-frame.content.ts`(채팅 iframe, `allFrames`): 채팅 프레임 찾기 응답. 개발 빌드에서만 Port PING/PONG.
+  - `features/zeta/messages.ts`(메시지 Zod 계약), `zeta-frame.ts`(+ 테스트: 채팅 iframe 주소·run 값), `frame-client.ts`(Side Panel: 현재 탭, 페이지 정보, 채팅 프레임 찾기).
+  - 개발 메뉴에 "제타 연결 확인 (03-1)" 추가: 현재 탭·페이지·채팅 프레임 정보와 Port 25초 테스트.
+  - 통신 구조를 Service Worker 없이 Side Panel ↔ 프레임 직접으로 정했다(DECISIONS D-25).
+- **검증**
+  - `pnpm validate`: 성공(extension 65 테스트).
+  - 배포 빌드 Manifest: 권한 `sidePanel`, host 3개(제타 2 + API), content script 2개(채팅 iframe은 `all_frames`): 성공. 배포 번들에 PING/PONG·개발 메뉴 없음: 성공.
+  - 실제 제타(개발용 Chrome, 사용자 확인): 채팅방 탭에서 페이지 경로·채팅 iframe run 1개, 채팅 프레임 1개(frameId 40, 행 15개, run 일치, documentId 있음), Port 25초 PING/PONG 24/24: 성공.
+  - 제타가 아닌 탭: 페이지 응답 없음, 채팅 프레임 0개: 성공. 다만 개발 빌드는 WXT가 `tabs` 권한을 자동으로 넣어 다른 사이트 URL도 보였다. 배포 빌드에서는 보이지 않으므로, 인식 로직은 URL 유무가 아니라 "제타 주소인지"로 판단한다.
+
+## Phase 03-2. 채팅방 인식 → S-01 · S-02 진입 연결 — 2026-12-05
+
+- **수행**
+  - `features/zeta/zeta-url.ts`(+ 테스트): 탭 URL → NOT_ZETA / NOT_IN_ROOM / ROOM(roomId). URL이 없거나 제타 주소가 아니면 NOT_ZETA(배포 빌드는 다른 사이트 URL이 보이지 않음).
+  - `features/zeta/collect/message-id.ts`(+ 테스트): `data-key` 해석, ID 규칙 시각 복원과 범위 검증(2022년 이전·하루 넘는 미래는 UNAVAILABLE). 콘솔 확인값으로 테스트.
+  - `features/zeta/frame-room-info.ts`(+ 테스트): 채팅 iframe 안에서 플롯 제목(`span.title16`), 보이는 메시지 수·시각 복원 여부, 맨 처음 안내 여부만 읽는다(본문 미사용). `toReadyRoom`: 보이는 메시지 시각을 모두 복원하면 날짜 선택 가능, 맨 처음 안내가 보일 때만 최초 플레이일.
+  - `features/zeta/room-detection.ts`: 탭 → 페이지 정보 → 채팅 프레임(run 일치, 보이는 프레임, 최대 3번 재시도) → 인식 정보 → RoomContext + 통신할 프레임(`RoomConnection`).
+  - `hooks/use-active-room.ts`: 이 창의 현재 탭을 따라 탭 전환·주소 변경·로딩 완료·SPA 경로 변경 때 다시 인식. 늦게 끝난 이전 인식은 버리고, 같은 채팅방 재확인은 로딩 화면 없이 갱신.
+  - `features/navigation/live-app.tsx`: 실제 앱. 인식 결과로 S-01(4가지)·S-02를 보여 주고, 범위 선택은 채팅방이 바뀌면 처음 값으로. 만들기·저장한 이야기 탭은 Phase 05에서 연결(지금은 눌러도 동작 없음). 저장 개수는 아직 몰라 탭에 숫자 없음.
+  - 배포 빌드는 `LiveApp`을, 개발 빌드는 DEV 메뉴의 "실제 앱 (채팅방 인식)"(기본 선택)을 보여 준다. 공통 미연결 동작은 `pending-actions.ts`로 옮겼다.
+- **최초 플레이일 (Mock과 다른 점)**: 인식 단계에서는 스크롤하지 않으므로, 채팅창이 맨 위까지 올라가 있지 않으면 최초 플레이일을 모른다(달력 최소값 없음).
+- **최초 플레이일 재인식 보완**: 사용자 확인에서 짧은 방(처음부터 안내가 보임)은 최초 플레이일 이전이 막혔다. 긴 방은 맨 위까지 스크롤해도 막히지 않았다. 원인은 스크롤과 같은 탭 다시 누르기가 재인식 계기가 아니었던 것이다.
+  - 채팅 iframe이 MutationObserver(500ms 간격)로 맨 처음 안내가 새로 나타나거나 플롯 제목이 바뀌면 `FRAME_ROOM_INFO_CHANGED`를 보낸다. 패널은 로딩 화면 없이 다시 인식한다. 안내 존재와 제목만 확인하고 본문은 읽지 않는다.
+  - 같은 채팅방을 다시 인식할 때는 이미 알아낸 최초 플레이일을 유지한다(`keepKnownFirstPlayDate`). 다시 아래로 스크롤해도 최소 날짜가 풀리지 않는다. 패널을 다시 열면 기억이 사라진다(저장하지 않음).
+- **검증**
+  - `pnpm validate`: 성공(extension 75 테스트). 배포 번들에 개발 메뉴 없음: 성공.
+  - 실제 제타에서 상태별 화면·플롯 제목: 성공(사용자 확인, 주찬영·폐급 스파이들). 처음부터 안내가 보이는 방의 최초 플레이일: 성공.
+  - 긴 방에서 맨 위까지 스크롤한 뒤 최초 플레이일 반영·유지, 탭/채팅방 전환: 성공(보완 후 사용자 확인, 2026-12-05).
+
+## Phase 03-3. 메시지 파서 (DOM → 구조) — 2026-12-05
+
+- **수행**
+  - `features/zeta/collect/parse-message.ts`(+ 테스트 11개): 메시지 행 → `ParsedMessageRow { messageId, observedIndex, time, blocks, hasUnparsedContent }`. 수집기가 순서를 붙이면 `CollectedMessage`. `blocks`는 shared `MessageBlock`을 그대로 쓴다.
+    - 말풍선(`.chat`) 하나가 블록 하나다. 캐릭터는 `p > em`만 있으면 ACTION, 일반 `p`는 DIALOGUE, 섞이면 MIXED.
+    - 사용자(`.ml-auto` 줄): `.chat`에 텍스트가 바로 있다. 줄마다 문단을 만들고, 지문·대사 근거가 없어 종류는 UNKNOWN이다.
+    - 화자: 말풍선에서 위로 올라가며 처음 만나는 `span.caption1`을 쓴다. 리롤 메시지 아래 버튼 줄에도 `caption1`(모델명)이 있어 행 전체에서 찾지 않는다(콘솔 C 구조에서 발견).
+    - 리롤: `.swiper`가 있으면 `.swiper-slide-active`만 읽는다. 못 찾으면 본문을 비우고 `hasUnparsedContent`.
+    - `data-index`가 비어 있으면 `Number('') = 0`이 되는 문제를 테스트가 잡아, 숫자 형식부터 확인하게 했다.
+  - **내레이션 판별 추가(사용자 콘솔 확인 후)**: 사용자 화면의 플롯 도입부에 아바타 없는 ≡ 내레이션 말풍선이 있었다. 처음 확인 코드 두 번은 해당 행이 가상 스크롤로 그려져 있지 않아 찾지 못했고("한 행에 말풍선 여러 개", "도입부는 다른 키" 추정은 둘 다 틀림), 맨 위에서 행별 개수를 세어 확인했다: 일반 `message-` 행, 말풍선 1·이름표 0·아바타 0. 이름표도 아바타도 없으면 NARRATION(일반 문단은 UNKNOWN), 아바타만 있으면 UNKNOWN으로 정했다.
+  - `happy-dom` devDependency 추가, 파서 테스트만 happy-dom 환경(DECISIONS D-26). fixture는 가상 HTML만 쓴다.
+  - 개발 빌드 전용 확인: 개발 메뉴 "제타 연결 확인 · 파서"에서 채팅 프레임별 "보이는 메시지 파싱 (03-3)". 지금 그려진 행의 역할·화자·문단 종류·본문 앞 40자·시각(KST)과 요약(역할·문단 종류 개수, 읽지 못한 행 수)을 보여 준다. 결과는 패널 메모리에만 둔다. 채팅 프레임은 개발 빌드에서만 이 요청에 답한다.
+- **검증**
+  - `pnpm validate`: 성공(extension 86 테스트).
+  - 배포 번들: 파서 코드(`swiper-slide-active` 등) 없음(개발 확인 경로만 쓰므로 제거됨): 성공. 메시지 계약 Schema의 요청 이름 문자열만 남고, 배포 빌드 채팅 프레임은 답하지 않는다.
+  - 실제 제타(사용자 확인, 플롯 도입부 위치 16행): 시각 복원 16/16, 읽지 못한 부분 0, 내레이션 1·캐릭터 9·사용자 6. 내레이션이 NARRATION·화자 없음, 오예원·주찬영 캐릭터 화자와 지문/대사 구분이 화면과 일치: 성공.
+  - 사용자 메시지 6개: 맨 텍스트는 UNKNOWN 한 문단, 기울임과 말이 한 줄에 있으면 쪼개지지 않고 MIXED 한 문단(2개): 성공(사용자 확인).
+  - 리롤 메시지: 미검증(가상 HTML 테스트만).
