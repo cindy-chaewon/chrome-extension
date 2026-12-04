@@ -2,7 +2,7 @@ import { useId, useState } from 'react';
 import { AppHeader } from '@/components/common/app-header';
 import { PanelLayout } from '@/components/common/panel-layout';
 import { Button } from '@/components/ui/button';
-import { ScreenView } from '@/features/navigation/screen-view';
+import { type ScreenActions, ScreenView } from '@/features/navigation/screen-view';
 import { screenCatalog } from '@/mocks/screen-catalog';
 import { ServerHealthCheck } from './server-health-check';
 
@@ -13,6 +13,12 @@ import { ServerHealthCheck } from './server-health-check';
 const allItems = screenCatalog.flatMap((group) => group.items);
 const BUTTON_GALLERY = 'dev:buttons';
 const LAYOUT_CHECK = 'dev:layout';
+
+/** Mock 화면에서는 동작을 연결하지 않는다 */
+const noopActions: ScreenActions = {
+  back: () => undefined,
+  retryRoomDetection: () => undefined,
+};
 
 export default function DevScreenPreview() {
   const selectId = useId();
@@ -66,7 +72,7 @@ export default function DevScreenPreview() {
 
       <div className="min-h-0 flex-1">
         {selected ? (
-          <ScreenView screen={selected.screen} onBack={() => undefined} />
+          <ScreenView screen={selected.screen} actions={noopActions} />
         ) : selectedKey === LAYOUT_CHECK ? (
           <LayoutCheck />
         ) : (

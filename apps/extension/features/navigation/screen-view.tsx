@@ -1,19 +1,31 @@
 import { AppHeader } from '@/components/common/app-header';
 import { PanelLayout } from '@/components/common/panel-layout';
+import { EntryStatusView } from '@/features/entry/entry-status-view';
 import type { Screen } from './screen';
+
+/** 화면에서 일어나는 사용자 동작. 실제 동작 연결은 Phase 03·05에서 한다. */
+export interface ScreenActions {
+  back: () => void;
+  retryRoomDetection: () => void;
+}
 
 interface ScreenViewProps {
   screen: Screen;
-  onBack: () => void;
+  actions: ScreenActions;
 }
 
 /**
  * 화면 상태(Screen) → 화면 렌더링. 화면별 본문은 마크업 단계마다 채운다.
  * 헤더 종류는 Figma 기준: S-01·02·03 로고 / S-05 제목 / S-06·07 뒤로가기 + 제목.
  */
-export function ScreenView({ screen, onBack }: ScreenViewProps) {
+export function ScreenView({ screen, actions }: ScreenViewProps) {
   switch (screen.id) {
     case 'ENTRY':
+      return (
+        <PanelLayout header={<AppHeader variant="brand" />}>
+          <EntryStatusView room={screen.room} onRetry={actions.retryRoomDetection} />
+        </PanelLayout>
+      );
     case 'HOME_CREATE':
     case 'HOME_SAVED':
       return (
@@ -29,13 +41,17 @@ export function ScreenView({ screen, onBack }: ScreenViewProps) {
       );
     case 'RESULT':
       return (
-        <PanelLayout header={<AppHeader variant="back" title="지난 이야기" onBack={onBack} />}>
+        <PanelLayout
+          header={<AppHeader variant="back" title="지난 이야기" onBack={actions.back} />}
+        >
           <NotImplemented screen={screen} />
         </PanelLayout>
       );
     case 'SAVED_DETAIL':
       return (
-        <PanelLayout header={<AppHeader variant="back" title="저장한 이야기" onBack={onBack} />}>
+        <PanelLayout
+          header={<AppHeader variant="back" title="저장한 이야기" onBack={actions.back} />}
+        >
           <NotImplemented screen={screen} />
         </PanelLayout>
       );
