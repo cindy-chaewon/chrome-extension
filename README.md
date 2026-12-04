@@ -126,7 +126,7 @@ MVP에서 제외했습니다. 전체 기능과 제외 목록은 [기능명세서
 ├── docs/
 │   ├── product/functional-specification.md   # 기능명세서 v3.0 (MVP Final)
 │   ├── development/                           # DECISIONS · DEVELOPMENT_LOG
-│   └── technical/                             # (기술 문서 추가 예정)
+│   └── technical/                             # recap-technical-specification (설계 초안)
 ├── .claude/skills/commit/         # Claude Code 커밋 스킬
 ├── .husky/                        # pre-commit (Biome) · commit-msg
 ├── biome.json · turbo.json · pnpm-workspace.yaml · package.json
@@ -288,6 +288,7 @@ type: `feat` `fix` `design`(UI·스타일) `refactor` `style`(코드 포맷만) 
 
 - [docs/product/functional-specification.md](docs/product/functional-specification.md): 기능명세서 v3.0 (제품 기능·동작 기준)
 - [Figma 최종 디자인과 Screen Flow](https://www.figma.com/design/LczkpQb3LBJxet1Ts7MLDi/%EC%A0%9C%ED%83%80): 시각적 디자인·화면 상태·인터랙션 기준 (접근 권한 필요)
+- [docs/technical/recap-technical-specification.md](docs/technical/recap-technical-specification.md): 제타 수집 PoC 관찰, Schema 설계, Gemini 계획, Chrome 검증 체크리스트 (설계 초안)
 - [CLAUDE.md](CLAUDE.md): AI 협업 규칙과 프로젝트 규칙
 - [docs/development/DECISIONS.md](docs/development/DECISIONS.md): 기술·제품 의사결정
 - [docs/development/DEVELOPMENT_LOG.md](docs/development/DEVELOPMENT_LOG.md): 개발 및 검증 기록

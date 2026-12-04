@@ -185,3 +185,13 @@ PREVIOUSLY ON의 기술 의사결정 기록. 각 항목에 결정 주체를 표�
   - shadcn 컴포넌트와 관련 의존성(lucide-react, sonner, react-day-picker 등)은 한꺼번에 설치하지 않고, 해당 컴포넌트를 쓰는 화면을 만들 때 추가한다.
 - **Reason**: 화면 수가 적고 뒤로가기 목적지가 화면마다 고정되어 있어(기능명세서·Screen Flow) 히스토리 스택이나 URL이 필요 없다. 쓰지 않는 의존성을 미리 두지 않는다.
 - **Trade-off**: 화면이 크게 늘거나 히스토리 기반 뒤로가기가 필요해지면 라우터 도입을 다시 검토한다. 컴포넌트를 추가할 때마다 shadcn 보정(CLAUDE.md shadcn 규칙)을 확인해야 한다.
+
+## D-19. 범위 표기, 오류 코드 구조, 기록 보호 방향 [사용자 확정]
+
+- **범위 표기**: 생성 중 ALL "처음부터 지금까지" / ALL 결과 종료 날짜 확인 시 "처음부터 YYYY.MM.DD까지", 미확인 시 "처음부터 생성 시점까지" / CUSTOM "YYYY.MM.DD — MM.DD"(연도가 다르면 양쪽 연도) / 하루 "YYYY.MM.DD 하루의 이야기". 저장한 이야기는 불변 스냅샷이라 재감상 시 현재까지의 대화를 포함하는 것처럼 표시하지 않는다.
+- **오류 코드**: 수집·서버·클라이언트 오류의 발생 위치는 구분하되 UI는 하나의 코드 목록으로 처리한다. 기능명세서 오류 유형에 없는 기본 오류 `INVALID_REQUEST`, `INTERNAL_ERROR`를 포함한다.
+- **기록 보호**: Locked 전용 화면은 MVP에서 제외되었다. 잠금 화면, 비밀번호, PIN, 회원가입, 인증 시스템과 관련 Schema를 추가하지 않는다. 실제 저장·조회의 안전한 접근 조건은 Phase 05에서 검토하고, Room ID는 인증 수단으로 보지 않는다. 마크업에서는 Mock Data로 모든 저장 관련 UI 상태를 확인한다.
+- **Schema 검증**: Zod 원본 + `z.infer`, shared에 Vitest 추가(구현 단계), 모든 Mock은 Schema로 검증. Gemini용 JSON Schema와 서버 최종 Zod 조건은 다를 수 있고, SDK·JSON Schema 호환은 Phase 04에서 검증한다.
+- **입력 크기**: HTTP 본문 한도와 Gemini 입력량 한도를 구분하고, 구체 상한은 Phase 04 실측과 모델 제약으로 정한다.
+- **Chrome 검증 우선순위**: P0 = iframe 통신, 대화 수집, 메시지 정확성, 날짜 필터링, 완료 판정, 세션 격리, Gemini 응답 검증. 자동 스크롤 이용정책과 외부 AI 데이터 처리 조건을 확인하기 전에는 실제 사용자 대화의 수집·외부 전송을 활성화하지 않는다.
+- **Status**: 문서 반영만 했다(`docs/technical/recap-technical-specification.md`). 구현·검증 전.
