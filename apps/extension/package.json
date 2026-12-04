@@ -9,7 +9,8 @@
     "build": "wxt build",
     "zip": "wxt zip",
     "typecheck": "tsc --noEmit",
-    "postinstall": "wxt prepare"
+    "postinstall": "wxt prepare",
+    "test": "vitest run"
   },
   "dependencies": {
     "@previously-on/shared": "workspace:*",
@@ -30,6 +31,7 @@
     "tailwindcss": "^4.3.5",
     "typescript": "~6.0.3",
     "web-ext": "^10.5.0",
-    "wxt": "^0.21.5"
+    "wxt": "^0.21.5",
+    "vitest": "^4.1.2"
   }
 }
