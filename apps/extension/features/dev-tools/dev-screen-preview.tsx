@@ -10,6 +10,7 @@ import { rangeSelectionFromRequestedRange } from '@/features/range/range-selecti
 import { RECAP_TOAST } from '@/features/recap/recap-messages';
 import { showToast } from '@/lib/toast';
 import { screenCatalog } from '@/mocks/screen-catalog';
+import { CollectionDiagnostics } from './collection-diagnostics';
 import { ServerHealthCheck } from './server-health-check';
 import { ZetaConnectionCheck } from './zeta-connection-check';
 
@@ -21,6 +22,7 @@ const allItems = screenCatalog.flatMap((group) => group.items);
 const BUTTON_GALLERY = 'dev:buttons';
 const LAYOUT_CHECK = 'dev:layout';
 const ZETA_CHECK = 'dev:zeta';
+const COLLECTION_CHECK = 'dev:collect';
 /** 실제 채팅방 인식으로 동작하는 앱 (Mock 아님) */
 const LIVE_APP = 'dev:live';
 
@@ -132,7 +134,8 @@ export default function DevScreenPreview() {
               </optgroup>
             ))}
             <optgroup label="제타 연동 확인">
-              <option value={ZETA_CHECK}>제타 연결 · 파서 · 수집 (03-1·03-3·03-4)</option>
+              <option value={ZETA_CHECK}>제타 연결 · 파서 (03-1·03-3)</option>
+              <option value={COLLECTION_CHECK}>수집 진단 (03-4~03-6)</option>
             </optgroup>
             <optgroup label="컴포넌트">
               <option value={BUTTON_GALLERY}>Button</option>
@@ -157,6 +160,8 @@ export default function DevScreenPreview() {
           <ScreenView screen={screen} actions={actions} />
         ) : selectedKey === ZETA_CHECK ? (
           <ZetaConnectionCheck />
+        ) : selectedKey === COLLECTION_CHECK ? (
+          <CollectionDiagnostics />
         ) : selectedKey === LAYOUT_CHECK ? (
           <LayoutCheck />
         ) : (
