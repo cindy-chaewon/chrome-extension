@@ -43,18 +43,18 @@ MVP에서 제외했습니다. 전체 기능과 제외 목록은 [기능명세서
 
 **Phase 01 — Project Initialization 완료, Phase 02 — UI Markup & Component 준비 중.** 아직 MVP 기능은 구현되지 않았습니다.
 
-| 구분                                                            | 상태                                                                    |
-| --------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| 모노레포, 빌드, 품질 도구 (Turborepo, pnpm, Biome, TypeScript)  | 구현 · 검증 성공 (`pnpm validate`)                                      |
-| Chrome Side Panel + Background Service Worker                   | 구현 · 실제 Chrome에서 툴바 클릭으로 Side Panel 실행 확인               |
-| React UI 렌더링 (Tailwind CSS v4, shadcn/ui Button, Pretendard) | 구현 · 실제 Chrome에서 확인                                             |
-| NestJS `GET /health` + Shared Zod Schema + TanStack Query       | 구현 · 실제 Chrome Side Panel에서 "연결 성공" 확인                      |
-| 개발용 Chrome 프로필에서 제타 접속                              | 확인 (사용자)                                                           |
-| 개발용 서버 연결 확인 화면                                      | 구현 (개발 검증용, 최종 화면에는 노출하지 않음)                         |
-| Figma 기반 UI 마크업, 디자인 토큰(다크 테마), Mock Data         | **예정** (Phase 02)                                                     |
-| 제타 채팅방 인식, 자동 스크롤 대화 수집·검증                    | **예정** (Phase 03)                                                     |
-| Gemini 생성 API                                                 | **예정** (Phase 04)                                                     |
-| 복사, 로컬 저장·조회·삭제                                       | **예정** (Phase 05, 저장·조회는 로컬 기록 보호 정책 검증 후에만 활성화) |
+| 구분                                                            | 상태                                                      |
+| --------------------------------------------------------------- | --------------------------------------------------------- |
+| 모노레포, 빌드, 품질 도구 (Turborepo, pnpm, Biome, TypeScript)  | 구현 · 검증 성공 (`pnpm validate`)                        |
+| Chrome Side Panel + Background Service Worker                   | 구현 · 실제 Chrome에서 툴바 클릭으로 Side Panel 실행 확인 |
+| React UI 렌더링 (Tailwind CSS v4, shadcn/ui Button, Pretendard) | 구현 · 실제 Chrome에서 확인                               |
+| NestJS `GET /health` + Shared Zod Schema + TanStack Query       | 구현 · 실제 Chrome Side Panel에서 "연결 성공" 확인        |
+| 개발용 Chrome 프로필에서 제타 접속                              | 확인 (사용자)                                             |
+| 개발용 서버 연결 확인 화면                                      | 구현 (개발 검증용, 최종 화면에는 노출하지 않음)           |
+| Figma 기반 UI 마크업, 디자인 토큰(다크 테마), Mock Data         | **예정** (Phase 02)                                       |
+| 제타 채팅방 인식, 자동 스크롤 대화 수집·검증                    | **예정** (Phase 03)                                       |
+| Gemini 생성 API                                                 | **예정** (Phase 04)                                       |
+| 복사, 로컬 저장·조회·삭제                                       | **예정** (Phase 05)                                       |
 
 ### 개발 환경 검증 기록
 

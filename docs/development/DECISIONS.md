@@ -108,7 +108,7 @@ PREVIOUSLY ON의 기술 의사결정 기록. 각 항목에 결정 주체를 표�
 
 - **Decision**: 저장한 이야기는 chrome.storage.local에 둔다(서버 DB와 IndexedDB 없음).
 - **Reason**: 로그인과 서버 저장소 없이 기기 안에서만 보관하고, Extension 수명주기와 함께 관리할 수 있다.
-- **Status**: 이번 Phase에서는 구현하지 않았다(`storage` 권한 미추가). 로컬 기록 보호 정책 검증 전에는 출시하지 않는다.
+- **Status**: 이번 Phase에서는 구현하지 않았다(`storage` 권한 미추가). 기록 보호 조건은 과제 범위에서 두지 않는다(D-22).
 
 ## D-12. NestJS의 책임 범위 [사용자 확정 + Claude 제안]
 
@@ -161,7 +161,7 @@ PREVIOUSLY ON의 기술 의사결정 기록. 각 항목에 결정 주체를 표�
   - 자동 스크롤 수집을 기본 구현 목표로 한다. 기술 안정성과 이용정책상 허용 여부는 Phase 03에서 검증한다.
   - 다크 테마 기본, 테마 전환 없음. UI는 Phase 02에서 Mock Data로 먼저 마크업한다.
   - 개발 순서: 01 Initialization → 02 UI Markup & Component → 03 Zeta Integration & Collection → 04 Gemini & Server Integration → 05 Feature Integration → 06 QA & UI Refinement → 07 Submission. 서버 배포는 핵심 기능 이후 필요 시 별도로 한다.
-  - 저장·조회 기능은 안전한 로컬 기록 보호 정책이 검증되기 전에는 실제 사용자에게 활성화하지 않는다(D-11 유지). Locked 전용 화면을 빼도 이 정책은 유지한다.
+  - ~~저장·조회 기능은 안전한 로컬 기록 보호 정책이 검증되기 전에는 실제 사용자에게 활성화하지 않는다.~~ → D-22로 변경.
 - **Reason**: 화면과 상태를 먼저 확정하면 Phase 03~05의 실제 연동이 정해진 UI 상태(로딩, 오류, 저장 불가 등)에 맞춰 진행된다.
 - **Trade-off**: UI가 실제 데이터보다 먼저 만들어지므로 Mock Data가 Shared Schema와 어긋나지 않게 관리해야 한다. 자동 스크롤 수집이 이용정책이나 안정성 문제로 불가능하면 Phase 03에서 제품 흐름을 다시 결정해야 한다.
 - **Verification**: 문서 변경만 했다. 코드에는 반영하지 않았다(Phase 02 이후).
@@ -190,7 +190,7 @@ PREVIOUSLY ON의 기술 의사결정 기록. 각 항목에 결정 주체를 표�
 
 - **범위 표기**: 생성 중 ALL "처음부터 지금까지" / ALL 결과 종료 날짜 확인 시 "처음부터 YYYY.MM.DD까지", 미확인 시 "처음부터 생성 시점까지" / CUSTOM "YYYY.MM.DD — MM.DD"(연도가 다르면 양쪽 연도) / 하루 "YYYY.MM.DD 하루의 이야기". 저장한 이야기는 불변 스냅샷이라 재감상 시 현재까지의 대화를 포함하는 것처럼 표시하지 않는다.
 - **오류 코드**: 수집·서버·클라이언트 오류의 발생 위치는 구분하되 UI는 하나의 코드 목록으로 처리한다. 기능명세서 오류 유형에 없는 기본 오류 `INVALID_REQUEST`, `INTERNAL_ERROR`를 포함한다.
-- **기록 보호**: Locked 전용 화면은 MVP에서 제외되었다. 잠금 화면, 비밀번호, PIN, 회원가입, 인증 시스템과 관련 Schema를 추가하지 않는다. 실제 저장·조회의 안전한 접근 조건은 Phase 05에서 검토하고, Room ID는 인증 수단으로 보지 않는다. 마크업에서는 Mock Data로 모든 저장 관련 UI 상태를 확인한다.
+- **기록 보호**: Locked 전용 화면은 MVP에서 제외되었다. 잠금 화면, 비밀번호, PIN, 회원가입, 인증 시스템과 관련 Schema를 추가하지 않는다. 실제 저장·조회의 안전한 접근 조건은 Phase 05에서 검토하고(→ D-22에서 과제 범위 제외로 변경), Room ID는 인증 수단으로 보지 않는다. 마크업에서는 Mock Data로 모든 저장 관련 UI 상태를 확인한다.
 - **Schema 검증**: Zod 원본 + `z.infer`, shared에 Vitest 추가(구현 단계), 모든 Mock은 Schema로 검증. Gemini용 JSON Schema와 서버 최종 Zod 조건은 다를 수 있고, SDK·JSON Schema 호환은 Phase 04에서 검증한다.
 - **입력 크기**: HTTP 본문 한도와 Gemini 입력량 한도를 구분하고, 구체 상한은 Phase 04 실측과 모델 제약으로 정한다.
 - **Chrome 검증 우선순위**: P0 = iframe 통신, 대화 수집, 메시지 정확성, 날짜 필터링, 완료 판정, 세션 격리, Gemini 응답 검증. 자동 스크롤 이용정책과 외부 AI 데이터 처리 조건을 확인하기 전에는 실제 사용자 대화의 수집·외부 전송을 활성화하지 않는다.
@@ -204,7 +204,7 @@ PREVIOUSLY ON의 기술 의사결정 기록. 각 항목에 결정 주체를 표�
   - 빈 문자열 검증은 `/\S/` 정규식으로 하고 값을 trim하지 않는다(원문·생성 결과 보존).
   - 서버로 보내는 입력(`GenerateRecapRequest`와 하위 메시지)만 strict object로 정의 외 키를 거부한다. 응답·저장 데이터는 일반 object다.
   - `GeneratedRecap`은 CUSTOM 범위일 때 포함된 메시지 시각의 KST 날짜가 선택 기간 안인지 검증한다.
-  - 저장 불가 사유는 `STORAGE_FULL`(S-06-D)과 `PROTECTION_NOT_READY`(기록 보호 조건 검증 전) 두 가지로 둔다. 인증·잠금 관련 타입은 만들지 않는다(D-19).
+  - 저장 불가 사유는 `STORAGE_FULL`(S-06-D)과 `PROTECTION_NOT_READY`(기록 보호 조건 검증 전) 두 가지로 둔다. 인증·잠금 관련 타입은 만들지 않는다(D-19). → D-22에서 `PROTECTION_NOT_READY` 제거.
   - Vitest를 shared뿐 아니라 extension에도 추가한다. Mock과 화면 규칙이 extension에 있기 때문이다.
   - S-05 오류 사용자 문구는 아직 정하지 않는다. Figma 예시가 하나뿐이라 마크업 단계에서 Figma 기준으로 정한다.
 - **Trade-off**: 한국이 일광절약시간을 다시 도입하면 고정 오프셋을 고쳐야 한다. Extension Vitest는 Node 환경이라 Chrome API와 jitless CSP 동작은 검증하지 않는다.
@@ -216,3 +216,15 @@ PREVIOUSLY ON의 기술 의사결정 기록. 각 항목에 결정 주체를 표�
 - **범위 표기** [사용자 확정]: S-05 범위 배지도 D-19 표기(`YYYY.MM.DD — MM.DD`)로 통일한다. Figma S-05의 `2026.11.25 ~ 2026.12.01`은 따르지 않는다.
 - **본문 스크롤** [Claude 제안]: Figma 매핑의 shadcn ScrollArea 대신 `main`의 네이티브 `overflow-y-auto`를 쓴다. Radix ScrollArea는 내용을 `display: table` 래퍼로 감싸 S-01·빈 상태처럼 세로 가운데 정렬이 필요한 화면에서 높이 계산이 어렵고, 네이티브 스크롤은 키보드 스크롤을 그대로 지원한다. 화면 모양은 같다(`color-scheme: dark`로 스크롤바도 어둡게 표시).
 - **워드마크 색** [사용자 확정]: Figma 화면 인스턴스는 PREVIOUSLY = 흰색, ON = text/secondary(회색)로 덮어써져 있지만, Design Tokens & Assets의 Logo/Full 원본 값(PREVIOUSLY = text/primary, ON = brand/300 보라)을 따른다.
+
+## D-22. 기록 보호 조건을 과제 범위에서 제외 [사용자 확정]
+
+- **Context**: 저장한 이야기는 `chrome.storage.local`(Chrome 프로필 단위)에 저장되어, 같은 프로필에서 제타 계정을 바꾸거나 다른 사람이 같은 프로필을 쓰면 보일 수 있다. 기존 결정(D-11·D-16·D-19)은 안전한 기록 보호 조건이 검증되기 전까지 저장·조회를 막도록 했다.
+- **Decision**: 이번 과제는 실제 배포 서비스가 아니므로 기록 보호 조건(계정·사용자 구분, 잠금 안내)을 두지 않고 저장·조회·삭제를 활성화한다. 저장 불가 사유 `PROTECTION_NOT_READY`와 그 화면 상태를 제거하고, 기능명세서 F-11의 조건을 없애고 F-48a를 제외 처리했다.
+- **Reason**
+  - 제출·시연 환경은 본인 PC의 본인 Chrome 프로필이라 다른 사용자가 없다.
+  - 같은 프로필 사용자는 이미 로그인된 제타에서 원본 대화를 볼 수 있어, 저장한 이야기만 막는 실익이 작다.
+  - 제대로 구분하려면 제타 인증정보가 필요해 "인증정보 사용 금지" 규칙과 충돌하고, MVP에서 뺀 잠금·PIN이 다시 필요해진다.
+  - 보호 조건으로 저장을 막으면 S-03 목록·S-07 다시 보기·삭제를 시연할 수 없다.
+- **유지하는 원칙**: Room ID는 인증 수단이 아니다. 사용자가 명시적으로 저장할 때만 결과를 저장하고 원본 대화는 저장하지 않으며, 기기 밖으로 보내지 않는다(서버 DB 없음). 삭제 기능을 제공한다.
+- **Trade-off**: 같은 Chrome 프로필을 쓰는 다른 사람이 저장한 이야기를 볼 수 있다. README에 알려진 제한으로 밝히고(Phase 07 최종 README), 실제 배포 전에는 다시 검토한다.
