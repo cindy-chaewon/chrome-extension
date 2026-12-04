@@ -515,3 +515,21 @@
     - 리롤된 마지막 메시지가 현재 슬라이드 내용·캐릭터 화자로 읽힘: 성공.
   - 수집 중 취소·패널 닫기 시 원래 스크롤 위치 복원: 성공(사용자 확인).
   - 직접 날짜(시작일 12/5, 12/5 메시지 2개가 추가된 방): 맨 아래 화면에 이미 12/4 메시지가 있어 스크롤 0회·0.6초에 `REACHED_RANGE_START`, 근거 모두 CONFIRMED: 성공(사용자 확인). 결과에는 범위 밖 12/4 메시지 13개가 함께 있으며, 범위 필터는 03-5에서 붙인다.
+
+## Phase 03-5. 범위 필터 · 완료 판정 · 서버 입력 변환 — 2026-12-05
+
+- **수행** (순수 함수, `features/zeta/collect/`, 테스트 14개)
+  - `range-filter.ts`: 전체는 모두, 직접 날짜는 KST `[시작일 00:00, 종료일 다음 날 00:00)`. 직접 날짜인데 시각을 모르는 메시지가 있으면 `DATE_UNKNOWN`(범위 판정에 영향을 줄 수 있음).
+  - `verdict.ts` `judgeCollection(outcome, range)`: 근거 5개(시작 경계·끝 경계·연속성·파싱·날짜). MISSING이 하나라도 있으면 INCOMPLETE(`COLLECTION_INCOMPLETE`), 아니면 UNKNOWN이 있으면 UNKNOWN(`COMPLETENESS_UNKNOWN`), 모두 CONFIRMED면 COMPLETE.
+    - 파싱: 범위 안 메시지에 읽지 못한 본문이 있으면 MISSING, 같은 메시지 내용이 바뀌었으면 UNKNOWN. 범위 밖 메시지는 영향 없음. 화자·문단 종류 UNKNOWN은 본문이 보존되므로 허용.
+    - 끝 경계: 맨 아래가 응답 생성 중이어도, 종료일 다음 날 이후 메시지를 봤다면 지난 기간의 끝은 확인된 것으로 본다.
+    - COMPLETE여도 비어 있으면 생성하지 않는다: 전체(또는 수집 0개) `NO_MESSAGES`, 기간 `NO_MESSAGES_IN_RANGE`. 채팅방 변경은 `CONTEXT_CHANGED`.
+  - `to-recap-input.ts`: COMPLETE이고 오류가 없을 때만 shared `GenerateRecapRequestSchema`로 검증한 요청(블록만, ID·시각·index 없음)과 `CoveredPeriod`(실제 첫·마지막 메시지 시각, 모르면 null)를 만든다. Schema 검증 실패는 예외 대신 `SCHEMA_MISMATCH`로 막는다.
+  - 입력량 상한(`INPUT_TOO_LARGE`)은 Phase 04 실측 후 정한다(기술 문서 §5). 개발 확인 화면에 요청 크기(bytes)를 보여 참고값을 모은다.
+  - 개발 확인 화면: 종료일 입력 추가, 범위·판정·근거 5개·서버 입력(메시지 수·크기·포함 기간, 보내지 않음)과 범위 안 메시지 목록을 보여 준다.
+- **검증**
+  - `pnpm validate`: 성공(extension 114 테스트).
+  - 실제 제타(사용자 확인, 12/4 43개 + 12/5 2개 방): 성공.
+    - 전체: `COMPLETE · 오류 없음`, 근거 5개 CONFIRMED, 서버 입력 45개·34,285 bytes(메시지당 약 760 bytes), 포함 기간 12/4 00:28 ~ 12/5 02:19, 스크롤 20회·10.1초.
+    - 12/5 하루: 스크롤 0회·0.6초 수집 후 범위 안 2개만 남음, `COMPLETE`, 서버 입력 2개·1,407 bytes, 포함 기간 12/5 02:19.
+    - 12/3 하루(대화 없는 날): 시작일 이전 메시지가 없어 맨 처음까지 올라간 뒤 `COMPLETE · NO_MESSAGES_IN_RANGE`, 서버 입력 만들지 않음.
