@@ -66,8 +66,6 @@ MVP에서 제외했습니다. 전체 기능과 제외 목록은 [기능명세서
 | 개발용 프로필 로그인 유지 (dev 재시작 후)          | **미검증** | 제타 접속은 확인했지만, 재시작 후 로그인 유지는 확인 기록 없음       |
 | VSCode 저장 시 Biome 포맷                          | **미검증** | CLI(`pnpm check`, husky pre-commit)로만 확인                         |
 
-상세 기록: [docs/development/DEVELOPMENT_LOG.md](docs/development/DEVELOPMENT_LOG.md)
-
 ## 개발 순서
 
 | Phase | 이름                          | 내용                                                                         | 상태    |
@@ -94,8 +92,6 @@ MVP에서 제외했습니다. 전체 기능과 제외 목록은 [기능명세서
 | Validation    | Zod 4 (Shared 패키지)                                                   |
 | Lint / Format | Biome 2.6                                                               |
 | AI (예정)     | Google Gemini API (서버에서만 호출)                                     |
-
-선택 이유는 [docs/development/DECISIONS.md](docs/development/DECISIONS.md)를 참고하세요.
 
 ## 프로젝트 구조
 
@@ -125,7 +121,6 @@ MVP에서 제외했습니다. 전체 기능과 제외 목록은 [기능명세서
 │   └── shared/                    # @previously-on/shared (Zod Schema + 타입)
 ├── docs/
 │   ├── product/functional-specification.md   # 기능명세서 v3.0 (MVP Final)
-│   ├── development/                           # DECISIONS · DEVELOPMENT_LOG
 │   └── technical/                             # recap-technical-specification (설계 초안)
 ├── .claude/skills/commit/         # Claude Code 커밋 스킬
 ├── .husky/                        # pre-commit (Biome) · commit-msg
@@ -290,6 +285,3 @@ type: `feat` `fix` `design`(UI·스타일) `refactor` `style`(코드 포맷만) 
 - [Figma 최종 디자인과 Screen Flow](https://www.figma.com/design/LczkpQb3LBJxet1Ts7MLDi/%EC%A0%9C%ED%83%80): 시각적 디자인·화면 상태·인터랙션 기준 (접근 권한 필요)
 - [docs/technical/recap-technical-specification.md](docs/technical/recap-technical-specification.md): 제타 수집 PoC 관찰, Schema 설계, Gemini 계획, Chrome 검증 체크리스트 (설계 초안)
 - [CLAUDE.md](CLAUDE.md): AI 협업 규칙과 프로젝트 규칙
-- [docs/development/DECISIONS.md](docs/development/DECISIONS.md): 기술·제품 의사결정
-- [docs/development/DEVELOPMENT_LOG.md](docs/development/DEVELOPMENT_LOG.md): 개발 및 검증 기록
-- [docs/development/TROUBLESHOOTING.md](docs/development/TROUBLESHOOTING.md): 개발 중 어려웠던 문제와 해결 과정

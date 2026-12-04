@@ -7,5 +7,3 @@
 | [recap-technical-specification.md](recap-technical-specification.md) | 제타 DOM·iframe 수집 PoC 관찰 기록, 범위·완전성 판정, 도메인 계약과 Schema 설계, Gemini 구조화 응답 계획, S-06·S-07 렌더링 연결, 보호 정책, Chrome 개발자 모드 검증 체크리스트 |
 
 문서 안의 **[관찰]**은 기존 PoC에서 실제로 확인한 사실이고, **[설계 제안]**은 아직 구현·검증하지 않은 설계입니다.
-
-개발 과정 기록은 `../development/`를 참고하세요.
