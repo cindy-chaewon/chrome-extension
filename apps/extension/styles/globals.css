@@ -7,6 +7,15 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Pretendard Variable (SIL OFL 1.1). 가변 폰트 하나로 wght 45–930을 모두 제공한다. */
+@font-face {
+  font-family: "Pretendard Variable";
+  src: url("../assets/fonts/subset-PretendardVariable.woff2") format("woff2-variations");
+  font-weight: 45 930;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   --radius: 0.625rem;
   --background: oklch(1 0 0);
@@ -51,6 +60,9 @@
 }
 
 @theme inline {
+  --font-sans:
+    "Pretendard Variable", -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo",
+    "Noto Sans KR", "Malgun Gothic", sans-serif;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -82,4 +94,12 @@
   body {
     @apply bg-background text-foreground antialiased;
   }
+}
+
+/*
+ * Chrome은 Extension 페이지에 `body { font-family: system-ui, …; font-size: 75% }`를 레이어 없이 주입한다.
+ * 레이어 밖 규칙은 @layer 안의 규칙보다 우선하므로, 이 규칙도 반드시 @layer 밖에 둔다.
+ */
+body {
+  @apply font-sans text-base;
 }

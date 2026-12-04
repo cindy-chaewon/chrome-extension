@@ -59,6 +59,7 @@ pnpm validate           # check → typecheck → test → build (실패 시 non
 - Extension 경로 alias: `@/*` → `apps/extension/*`. shadcn 컴포넌트는 `components/ui`, `cn`은 `lib/utils.ts` (clsx + tailwind-merge).
 - shadcn 컴포넌트 추가: `cd apps/extension && pnpm dlx shadcn@4.24.0 add <name>`. 실행 후 `cn` npm 패키지가 추가되거나 import가 `"cn"`으로 생성되면 `@/lib/utils`로 바꾸고 누락된 의존성(radix-ui 등)을 확인한다 (DEVELOPMENT_LOG 참고).
 - 디렉터리: `entrypoints/` 진입점, `components/ui` shadcn, `components/common` 공통 UI, `features/<domain>` 기능, `hooks/`, `lib/` API Client·유틸, `repositories/` chrome.storage 접근, `styles/`. 필요할 때 만든다 (빈 폴더 금지).
+- Chrome은 Extension 페이지에 `body { font-family: system-ui; font-size: 75% }`를 **레이어 없이** 주입한다. body의 글꼴과 크기 규칙은 `@layer` 밖에 둬야 적용된다(`styles/globals.css`). 폰트 파일은 `assets/fonts/`에 둔다(Pretendard Variable, OFL).
 - 타입과 Schema는 Shared에 한 번만 정의하고 `z.infer`로 타입을 얻는다. Extension과 Server가 같은 Schema로 검증한다.
 - Shared를 바꾸면 dev 중에는 자동 반영된다(Server: `node --watch`가 shared dist 변경 감지). 빌드와 타입 검사는 Turbo가 Shared를 먼저 빌드한다.
 
