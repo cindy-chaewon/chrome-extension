@@ -150,9 +150,10 @@ Gemini API Key 없이도 동작하며, 외부 API를 호출하지 않습니다.
 
 ### 5. Side Panel 열기
 
-1. `pnpm dev`로 열린 Chrome에서 툴바의 퍼즐 아이콘 → **PREVIOUSLY ON** 고정(핀)
-2. 아이콘 클릭 → 오른쪽에 Side Panel이 열림
-3. **서버 연결 확인** 버튼 → "연결 성공: previously-on-server (ok)" 표시 (서버가 꺼져 있으면 "연결 실패" 표시)
+1. `pnpm dev`로 열린 Chrome에서 `chrome://extensions` → 오른쪽 위 **개발자 모드** 켜기 (처음 한 번. 꺼져 있으면 수동 새로고침 시 Extension이 비활성화됨)
+1. 툴바의 퍼즐 아이콘 → **PREVIOUSLY ON** 고정(핀)
+1. 아이콘 클릭 → 오른쪽에 Side Panel이 열림
+1. **서버 연결 확인** 버튼 → "연결 성공: previously-on-server (ok)" 표시 (서버가 꺼져 있으면 "연결 실패" 표시)
 
 ## 프로덕션 빌드
 

@@ -117,4 +117,36 @@
   - `git config core.hooksPath` → `.husky/_`: 성공
   - commit-msg 16개 경우: 성공
   - pre-commit, 임시 index 사용(실제 index는 건드리지 않음): 스테이징 없음 exit 0, 정상 파일 exit 0, 오류 파일 exit 1, 성공
-  - 실제 `git commit` 흐름: **미검증**. 커밋은 요청하지 않아 만들지 않았다. 첫 커밋 때 함께 확인한다.
+  - 실제 `git commit` 흐름: 성공. 첫 커밋 `134f350`에서 pre-commit(Biome 46 files)과 commit-msg가 실행·통과했다. 이후 `origin/main`에 push했다.
+  - 사용자 요청으로 커밋 메시지에 AI attribution(`Co-Authored-By`)을 넣지 않기로 하고, commit 스킬에 반영했다.
+
+---
+
+## Phase 01-2. 폰트 적용 — 2026-12-04
+
+- **목적**: Side Panel에 Pretendard 적용.
+- **수행**: 사용자가 `apps/extension/assets/fonts/subset-PretendardVariable.woff2`를 추가했다(fontTools로 확인: family `Pretendard Variable`, wght 45–930, 한글 11,172자, SIL OFL 1.1). `globals.css`에 `@font-face`(가변 굵기 범위)와 `@theme`의 `--font-sans`를 추가했다.
+- **문제**: 빌드 후에도 body가 `system-ui`로 렌더링되었다. CDP `getMatchedStylesForNode`로 확인해 보니 Chrome이 Extension 페이지에 `body { font-family: system-ui, …; font-size: 75% }`를 레이어 없이(origin `injected`) 주입하고 있었다. `@layer base` 안의 body 규칙은 레이어 밖 규칙보다 우선순위가 낮아 적용되지 않았다. 같은 이유로 크기를 지정하지 않은 텍스트는 12px(75%)로 표시되고 있었다.
+- **해결**: body의 `font-sans text-base` 규칙을 `@layer` 밖으로 옮겼다.
+- **검증** (headless Chrome, 프로덕션 빌드)
+  - 폰트 파일이 해시와 함께 번들에 포함됨(2.06 MB), 로드 실패 요청 없음: 성공
+  - `document.fonts` 상태 `loaded`, CDP `getPlatformFontsForNode` 기준 h1·p·button 모두 `Pretendard Variable (custom)`으로 렌더링: 성공
+  - 실제 Chrome Side Panel 화면 확인: 미검증(사용자 확인 필요)
+- **라이선스**: OFL 1.1은 재배포 시 라이선스 전문을 함께 두도록 요구한다. 사용자 결정으로 이번에는 `LICENSE` 파일을 포함하지 않았다.
+
+---
+
+## Phase 01-3. dev 콘솔 오류 정리 — 2026-12-04
+
+### `ws://localhost:3000` 연결 실패 (사용자 보고)
+
+- **원인**: 개발용 프로필 `Service Worker/ScriptCache`에 **15:23에 저장된 `background.js`**(WXT 기본 포트 3000으로 처음 dev를 실행했을 때의 빌드)가 남아 계속 실행되고 있었다. 디스크의 현재 `background.js`와 Side Panel 청크는 `ws://localhost:3100`이다. Side Panel DevTools는 background Service Worker의 로그도 함께 보여 줘서 Side Panel 오류처럼 보였다.
+- 새 프로필을 쓰는 headless 검증에서는 재현되지 않았다. 앞서 #13에서 "이전 dev 실행의 흔적"으로 추정했지만, 이번에 캐시 위치까지 확인했다.
+- **해결**: 개발용 Chrome `chrome://extensions`에서 Extension을 새로고침했다. 이때 개발용 프로필의 **개발자 모드가 꺼져 있어** Extension이 비활성화되었다. WXT는 CDP로 설치해 개발자 모드 없이도 동작하지만, 수동 새로고침에는 Chrome의 일반 규칙이 적용된다. 개발자 모드를 켜서 해결했다(설정은 프로필에 유지). README 실행 안내에 반영했다.
+- **결과**: 사용자 확인, 오류 사라짐.
+
+### Zod `eval` CSP Issue
+
+- **원인**: Zod 4는 객체 스키마를 정의할 때 `new Function("")`으로 eval 가능 여부를 확인한다(`allowsEval`). MV3 CSP가 이를 차단하고, Zod는 일반 검증 방식으로 문제없이 동작하지만 Chrome이 CSP 위반을 Issues에 기록한다.
+- **해결**: `apps/extension/lib/zod-config.ts`에서 `z.config({ jitless: true })`를 실행하고, `main.tsx`의 **첫 import**로 둔다. 확인 코드가 스키마 정의(Shared import) 시점에 실행되기 때문이다. Extension에 `zod`를 직접 의존성으로 추가했다(Shared와 같은 4.6.7 한 벌). 서버는 eval이 허용되므로 기본값을 유지한다.
+- **검증** (headless Chrome, `securitypolicyviolation` 이벤트 수집): 수정 전 2건, 수정 후 **0건**. 두 경우 모두 서버 연결 확인은 성공했다. `pnpm validate` 통과.
