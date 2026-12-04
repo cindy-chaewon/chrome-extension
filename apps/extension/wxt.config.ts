@@ -12,7 +12,7 @@ function getApiHostPermission(): string {
       'WXT_PUBLIC_API_BASE_URL이 설정되지 않았습니다. apps/extension/.env.example을 .env로 복사하세요.',
     );
   }
-  // host_permissions는 API 서버의 origin 하나로만 제한한다.
+  // API 서버 권한은 origin 하나로만 제한한다.
   return `${new URL(raw).origin}/*`;
 }
 
@@ -31,7 +31,10 @@ export default defineConfig({
       default_title: 'PREVIOUSLY ON 열기',
     },
     permissions: ['sidePanel'],
-    // host_permissions는 아래 build:manifestGenerated hook에서 API 주소로부터 생성한다.
+    // 제타 페이지와 채팅 iframe (2026-12-05 콘솔 확인). 제타 탭의 URL 읽기와 Content Script 통신에 쓴다.
+    // tabs 권한은 넣지 않는다: 다른 사이트의 탭 URL은 보이지 않고, 보이지 않으면 '제타가 아님'으로 본다.
+    // API 서버 origin은 아래 build:manifestGenerated hook에서 추가한다.
+    host_permissions: ['https://zeta-ai.io/*', 'https://frame.pingpong.ai/*'],
   }),
   hooks: {
     // manifest 함수는 `wxt prepare`(pnpm install의 postinstall)에서도 평가되지만 이 hook은

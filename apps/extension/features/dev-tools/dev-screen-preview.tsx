@@ -3,6 +3,7 @@ import { AppHeader } from '@/components/common/app-header';
 import { PanelLayout } from '@/components/common/panel-layout';
 import { Button } from '@/components/ui/button';
 import { GENERATION_TOAST } from '@/features/generation/generation-messages';
+import { LiveApp } from '@/features/navigation/live-app';
 import type { Screen } from '@/features/navigation/screen';
 import { type ScreenActions, ScreenView } from '@/features/navigation/screen-view';
 import { rangeSelectionFromRequestedRange } from '@/features/range/range-selection';
@@ -10,6 +11,7 @@ import { RECAP_TOAST } from '@/features/recap/recap-messages';
 import { showToast } from '@/lib/toast';
 import { screenCatalog } from '@/mocks/screen-catalog';
 import { ServerHealthCheck } from './server-health-check';
+import { ZetaConnectionCheck } from './zeta-connection-check';
 
 /**
  * 개발 빌드 전용: Side Panel 위쪽에서 화면 상태를 골라 Mock으로 렌더링한다.
@@ -18,6 +20,9 @@ import { ServerHealthCheck } from './server-health-check';
 const allItems = screenCatalog.flatMap((group) => group.items);
 const BUTTON_GALLERY = 'dev:buttons';
 const LAYOUT_CHECK = 'dev:layout';
+const ZETA_CHECK = 'dev:zeta';
+/** 실제 채팅방 인식으로 동작하는 앱 (Mock 아님) */
+const LIVE_APP = 'dev:live';
 
 /** Mock 화면의 모달 열림 여부만 바꾼다 */
 function withDialog(screen: Screen, open: boolean): Screen {
@@ -45,10 +50,7 @@ export default function DevScreenPreview() {
   const selectId = useId();
   // ?screen=S-06:full 처럼 주소로 초기 화면을 고를 수 있다 (스크린샷 비교용).
   const [selectedKey, setSelectedKey] = useState(
-    () =>
-      new URLSearchParams(window.location.search).get('screen') ??
-      allItems[0]?.key ??
-      BUTTON_GALLERY,
+    () => new URLSearchParams(window.location.search).get('screen') ?? LIVE_APP,
   );
   const [showHealth, setShowHealth] = useState(false);
   // 고른 Mock 화면을 조작한 결과(모달 열기·범위 선택). 다른 화면을 고르면 버린다.
@@ -119,6 +121,7 @@ export default function DevScreenPreview() {
             onChange={(event) => selectScreen(event.target.value)}
             className="min-w-0 flex-1 rounded-sm border border-input bg-popover px-2 py-1 text-caption text-foreground"
           >
+            <option value={LIVE_APP}>실제 앱 (채팅방 인식)</option>
             {screenCatalog.map((group) => (
               <optgroup key={group.label} label={group.label}>
                 {group.items.map((item) => (
@@ -128,6 +131,9 @@ export default function DevScreenPreview() {
                 ))}
               </optgroup>
             ))}
+            <optgroup label="제타 연동 확인">
+              <option value={ZETA_CHECK}>제타 연결 확인 · 파서 (03-1·03-3)</option>
+            </optgroup>
             <optgroup label="컴포넌트">
               <option value={BUTTON_GALLERY}>Button</option>
               <option value={LAYOUT_CHECK}>PanelLayout (긴 본문 + 하단 고정)</option>
@@ -145,8 +151,12 @@ export default function DevScreenPreview() {
       </div>
 
       <div className="min-h-0 flex-1">
-        {screen ? (
+        {selectedKey === LIVE_APP ? (
+          <LiveApp />
+        ) : screen ? (
           <ScreenView screen={screen} actions={actions} />
+        ) : selectedKey === ZETA_CHECK ? (
+          <ZetaConnectionCheck />
         ) : selectedKey === LAYOUT_CHECK ? (
           <LayoutCheck />
         ) : (
