@@ -28,15 +28,15 @@ AI는 새 이야기를 창작하지 않고, 사용자가 실제로 만든 이야
 
 ### Development Phases
 
-| Phase | 내용                                                                                               |
-| ----- | -------------------------------------------------------------------------------------------------- |
-| 01    | Project Initialization — 초기 세팅과 공통 개발 환경 (**완료**)                                     |
-| 02    | UI Markup & Component — Figma 기반 마크업, 디자인 토큰, 공통 컴포넌트, Mock Data, 화면 상태 (다음) |
-| 03    | Zeta Integration & Collection — 채팅방 인식, iframe 통신, 자동 스크롤, 대화 수집·검증              |
-| 04    | Gemini & Server Integration — 생성 API, Gemini 연동, 프롬프트, 구조화 응답 검증                    |
-| 05    | Feature Integration — 실제 데이터 연결, 생성 상태, 복사, 조건부 로컬 저장·조회·삭제                |
-| 06    | QA & UI Refinement — 실제 환경 테스트, 오류·예외 처리, 디자인 보완                                 |
-| 07    | Submission — 최종 README, 설치·실행 방법, 프로덕션 빌드, 시연 자료                                 |
+| Phase | 내용                                                                                                   |
+| ----- | ------------------------------------------------------------------------------------------------------ |
+| 01    | Project Initialization — 초기 세팅과 공통 개발 환경 (**완료**)                                         |
+| 02    | UI Markup & Component — Figma 기반 마크업, 디자인 토큰, 공통 컴포넌트, Mock Data, 화면 상태 (**완료**) |
+| 03    | Zeta Integration & Collection — 채팅방 인식, iframe 통신, 자동 스크롤, 대화 수집·검증 (**완료**)       |
+| 04    | Gemini & Server Integration — 생성 API, Gemini 연동, 프롬프트, 구조화 응답 검증 (다음)                 |
+| 05    | Feature Integration — 실제 데이터 연결, 생성 상태, 복사, 조건부 로컬 저장·조회·삭제                    |
+| 06    | QA & UI Refinement — 실제 환경 테스트, 오류·예외 처리, 디자인 보완                                     |
+| 07    | Submission — 최종 README, 설치·실행 방법, 프로덕션 빌드, 시연 자료                                     |
 
 서버 배포는 핵심 기능 구현 이후 필요할 때 별도로 진행한다. 사용자가 요청하기 전에는 다음 Phase 작업을 시작하지 않는다.
 
