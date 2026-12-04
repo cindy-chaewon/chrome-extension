@@ -34,7 +34,13 @@ export const rangeSelections = {
 const homeCreate = (
   selection: RangeSelection,
   rangeError: RangeSelectionErrorCode | null = null,
-): Screen => ({ id: 'HOME_CREATE', room: roomReady, selection, rangeError });
+): Screen => ({
+  id: 'HOME_CREATE',
+  room: roomReady,
+  selection,
+  rangeError,
+  savedCount: savedRecaps.length,
+});
 
 export const homeCreateScreens = {
   all: homeCreate(rangeSelections.all),
@@ -50,6 +56,7 @@ export const homeCreateScreens = {
     room: roomReadyDateUnavailable,
     selection: rangeSelections.all,
     rangeError: null,
+    savedCount: savedRecaps.length,
   },
   /** 수집 결과 선택 기간에 대화가 없어 S-02로 돌아옴 */
   noMessagesInRange: homeCreate(rangeSelections.customValid, 'NO_MESSAGES_IN_RANGE'),

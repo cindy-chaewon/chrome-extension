@@ -17,6 +17,8 @@ export type Screen =
       selection: RangeSelection;
       /** 수집 결과 등으로 S-02에 돌아와 표시할 범위 오류 */
       rangeError: RangeSelectionErrorCode | null;
+      /** 탭에 표시할 현재 채팅방의 저장한 이야기 개수 (F-11). 아직 모르면 null */
+      savedCount: number | null;
     }
   /** S-03 메인(저장한 이야기) */
   | { id: 'HOME_SAVED'; room: Extract<RoomContext, { status: 'READY' }>; list: SavedListState }

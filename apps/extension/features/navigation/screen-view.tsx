@@ -1,17 +1,26 @@
+import type { SavedRecap } from '@previously-on/shared';
 import { AppHeader } from '@/components/common/app-header';
 import { ConfirmDialog } from '@/components/common/confirm-dialog';
 import { PanelLayout } from '@/components/common/panel-layout';
 import { EntryStatusView } from '@/features/entry/entry-status-view';
+import { HomeLayout, type HomeTab } from '@/features/home/home-layout';
 import { GeneratedRecapActions, SavedRecapActions } from '@/features/recap/recap-action-bar';
 import { RecapContentView } from '@/features/recap/recap-content';
 import { RECAP_DIALOG } from '@/features/recap/recap-messages';
 import { SaveUnavailableBanner } from '@/features/recap/save-unavailable-banner';
+import { SavedRecapListView } from '@/features/saved/saved-recap-list-view';
 import type { Screen } from './screen';
 
 /** 화면에서 일어나는 사용자 동작. 실제 동작 연결은 Phase 03·05에서 한다. */
 export interface ScreenActions {
   back: () => void;
   retryRoomDetection: () => void;
+  /** S-02 ↔ S-03 탭 전환 (S-03 빈 상태의 지난 이야기 만들기 포함) */
+  selectHomeTab: (tab: HomeTab) => void;
+  /** S-03 카드 → S-07 */
+  openSavedRecap: (recap: SavedRecap) => void;
+  /** S-03 조회 실패 → 다시 불러오기 */
+  retryLoadSavedRecaps: () => void;
   /** S-06 저장하기 · 저장 다시 시도 */
   saveRecap: () => void;
   /** S-06 저장 후 보러 가기 (→ S-03) */
@@ -46,11 +55,32 @@ export function ScreenView({ screen, actions }: ScreenViewProps) {
         </PanelLayout>
       );
     case 'HOME_CREATE':
+      return (
+        <HomeLayout
+          room={screen.room}
+          activeTab="CREATE"
+          savedCount={screen.savedCount}
+          onTabChange={actions.selectHomeTab}
+        >
+          <NotImplemented screen={screen} />
+        </HomeLayout>
+      );
     case 'HOME_SAVED':
       return (
-        <PanelLayout header={<AppHeader variant="brand" />}>
-          <NotImplemented screen={screen} />
-        </PanelLayout>
+        <HomeLayout
+          room={screen.room}
+          activeTab="SAVED"
+          // 목록을 불러온 경우에만 개수를 안다 (불러오는 중·실패 시 숫자 없음)
+          savedCount={screen.list.status === 'SUCCESS' ? screen.list.recaps.length : null}
+          onTabChange={actions.selectHomeTab}
+        >
+          <SavedRecapListView
+            list={screen.list}
+            onOpenRecap={actions.openSavedRecap}
+            onCreate={() => actions.selectHomeTab('CREATE')}
+            onRetry={actions.retryLoadSavedRecaps}
+          />
+        </HomeLayout>
       );
     case 'GENERATING':
       return (

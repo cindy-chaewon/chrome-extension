@@ -49,6 +49,16 @@ export default function DevScreenPreview() {
       if (screen?.id === 'RESULT' && screen.save.status !== 'SAVED') setDialogOpen(true);
     },
     retryRoomDetection: () => undefined,
+    // S-02 ↔ S-03 탭은 해당 Mock 화면으로 바꿔 보여 준다
+    selectHomeTab: (tab) => {
+      setSelectedKey(tab === 'CREATE' ? 'S-02:all' : 'S-03:list');
+      setDialogOpen(null);
+    },
+    openSavedRecap: () => {
+      setSelectedKey('S-07:detail');
+      setDialogOpen(null);
+    },
+    retryLoadSavedRecaps: () => undefined,
     saveRecap: () => showToast(RECAP_TOAST.saved),
     viewSavedRecaps: () => undefined,
     copyRecap: () => showToast(RECAP_TOAST.copied),
