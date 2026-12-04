@@ -22,6 +22,9 @@ const pendingActions: ScreenActions = {
   viewSavedRecaps: () => undefined,
   copyRecap: () => undefined,
   requestDelete: () => undefined,
+  closeDialog: () => undefined,
+  confirmDelete: () => undefined,
+  confirmUnsavedExit: () => undefined,
 };
 
 export default function App() {

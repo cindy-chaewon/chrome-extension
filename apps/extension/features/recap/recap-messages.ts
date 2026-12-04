@@ -6,6 +6,8 @@ export const RECAP_TOAST = {
   saved: '지난 이야기를 저장했어요.',
   /** Figma에 문구 없음 — 임시 문구, 사용자 확인 필요 */
   copied: '지난 이야기를 복사했어요.',
+  /** Figma M-02 노트 */
+  deleted: '지난 이야기를 삭제했어요.',
 } as const;
 
 type UnavailableReason = Extract<SaveState, { status: 'UNAVAILABLE' }>['reason'];
@@ -21,3 +23,17 @@ export const SAVE_UNAVAILABLE_NOTICE: Record<
     description: '기존 이야기를 정리하거나 지금 이야기를 복사해 주세요.',
   },
 };
+
+/** M-02·M-03 확인 모달 문구 (Figma) */
+export const RECAP_DIALOG = {
+  deleteConfirm: {
+    title: '이 지난 이야기를 삭제할까요?',
+    description: '삭제한 이야기는 다시 확인할 수 없어요.\n실제 제타 대화에는 영향을 주지 않아요.',
+    confirmLabel: '삭제하기',
+  },
+  unsavedExit: {
+    title: '아직 저장하지 않은 이야기가 있어요.',
+    description: '지금 나가면 이 이야기는 사라져요.\n저장하지 않고 나갈까요?',
+    confirmLabel: '나가기',
+  },
+} as const;

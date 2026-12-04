@@ -2,6 +2,7 @@ import { useId, useState } from 'react';
 import { AppHeader } from '@/components/common/app-header';
 import { PanelLayout } from '@/components/common/panel-layout';
 import { Button } from '@/components/ui/button';
+import type { Screen } from '@/features/navigation/screen';
 import { type ScreenActions, ScreenView } from '@/features/navigation/screen-view';
 import { RECAP_TOAST } from '@/features/recap/recap-messages';
 import { showToast } from '@/lib/toast';
@@ -16,15 +17,16 @@ const allItems = screenCatalog.flatMap((group) => group.items);
 const BUTTON_GALLERY = 'dev:buttons';
 const LAYOUT_CHECK = 'dev:layout';
 
-/** Mock 화면에서는 화면 전환을 연결하지 않는다. Toast만 실제 문구로 띄워 위치·모양을 확인한다. */
-const noopActions: ScreenActions = {
-  back: () => undefined,
-  retryRoomDetection: () => undefined,
-  saveRecap: () => showToast(RECAP_TOAST.saved),
-  viewSavedRecaps: () => undefined,
-  copyRecap: () => showToast(RECAP_TOAST.copied),
-  requestDelete: () => undefined,
-};
+/**
+ * Mock 화면의 모달 열림 여부를 덮어쓴다(null = Mock 그대로).
+ * 모달 열기·닫기(취소·ESC·바깥 클릭)와 포커스를 개발 메뉴에서 직접 확인하기 위한 것이다.
+ */
+function withDialog(screen: Screen, open: boolean | null): Screen {
+  if (open === null) return screen;
+  if (screen.id === 'RESULT') return { ...screen, dialog: open ? 'UNSAVED_EXIT' : null };
+  if (screen.id === 'SAVED_DETAIL') return { ...screen, dialog: open ? 'DELETE_CONFIRM' : null };
+  return screen;
+}
 
 export default function DevScreenPreview() {
   const selectId = useId();
@@ -36,7 +38,28 @@ export default function DevScreenPreview() {
       BUTTON_GALLERY,
   );
   const [showHealth, setShowHealth] = useState(false);
+  const [dialogOpen, setDialogOpen] = useState<boolean | null>(null);
   const selected = allItems.find((item) => item.key === selectedKey);
+  const screen = selected ? withDialog(selected.screen, dialogOpen) : undefined;
+
+  /** 화면 전환·저장·복사·삭제는 연결하지 않는다. Toast와 모달만 실제처럼 동작한다. */
+  const actions: ScreenActions = {
+    // 미저장 결과에서 뒤로가기 → M-03 (실제 분기는 Phase 05)
+    back: () => {
+      if (screen?.id === 'RESULT' && screen.save.status !== 'SAVED') setDialogOpen(true);
+    },
+    retryRoomDetection: () => undefined,
+    saveRecap: () => showToast(RECAP_TOAST.saved),
+    viewSavedRecaps: () => undefined,
+    copyRecap: () => showToast(RECAP_TOAST.copied),
+    requestDelete: () => setDialogOpen(true),
+    closeDialog: () => setDialogOpen(false),
+    confirmDelete: () => {
+      setDialogOpen(false);
+      showToast(RECAP_TOAST.deleted);
+    },
+    confirmUnsavedExit: () => setDialogOpen(false),
+  };
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -48,7 +71,10 @@ export default function DevScreenPreview() {
           <select
             id={selectId}
             value={selectedKey}
-            onChange={(event) => setSelectedKey(event.target.value)}
+            onChange={(event) => {
+              setSelectedKey(event.target.value);
+              setDialogOpen(null);
+            }}
             className="min-w-0 flex-1 rounded-sm border border-input bg-popover px-2 py-1 text-caption text-foreground"
           >
             {screenCatalog.map((group) => (
@@ -77,8 +103,8 @@ export default function DevScreenPreview() {
       </div>
 
       <div className="min-h-0 flex-1">
-        {selected ? (
-          <ScreenView screen={selected.screen} actions={noopActions} />
+        {screen ? (
+          <ScreenView screen={screen} actions={actions} />
         ) : selectedKey === LAYOUT_CHECK ? (
           <LayoutCheck />
         ) : (

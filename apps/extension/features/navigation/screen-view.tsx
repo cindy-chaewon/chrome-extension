@@ -1,8 +1,10 @@
 import { AppHeader } from '@/components/common/app-header';
+import { ConfirmDialog } from '@/components/common/confirm-dialog';
 import { PanelLayout } from '@/components/common/panel-layout';
 import { EntryStatusView } from '@/features/entry/entry-status-view';
 import { GeneratedRecapActions, SavedRecapActions } from '@/features/recap/recap-action-bar';
 import { RecapContentView } from '@/features/recap/recap-content';
+import { RECAP_DIALOG } from '@/features/recap/recap-messages';
 import { SaveUnavailableBanner } from '@/features/recap/save-unavailable-banner';
 import type { Screen } from './screen';
 
@@ -18,6 +20,12 @@ export interface ScreenActions {
   copyRecap: () => void;
   /** S-07 삭제하기 (→ M-02) */
   requestDelete: () => void;
+  /** M-02·M-03 취소 · ESC · 바깥 클릭 (모달만 닫고 화면 유지) */
+  closeDialog: () => void;
+  /** M-02 삭제하기 (→ S-03 + Toast) */
+  confirmDelete: () => void;
+  /** M-03 나가기 (미저장 결과 폐기 → S-02) */
+  confirmUnsavedExit: () => void;
 }
 
 interface ScreenViewProps {
@@ -74,6 +82,12 @@ export function ScreenView({ screen, actions }: ScreenViewProps) {
             recap={screen.recap}
             dateLabel={{ kind: 'created', at: screen.recap.createdAt }}
           />
+          <ConfirmDialog
+            open={screen.dialog === 'UNSAVED_EXIT'}
+            {...RECAP_DIALOG.unsavedExit}
+            onCancel={actions.closeDialog}
+            onConfirm={actions.confirmUnsavedExit}
+          />
         </PanelLayout>
       );
     case 'SAVED_DETAIL':
@@ -85,6 +99,12 @@ export function ScreenView({ screen, actions }: ScreenViewProps) {
           <RecapContentView
             recap={screen.recap}
             dateLabel={{ kind: 'saved', at: screen.recap.savedAt }}
+          />
+          <ConfirmDialog
+            open={screen.dialog === 'DELETE_CONFIRM'}
+            {...RECAP_DIALOG.deleteConfirm}
+            onCancel={actions.closeDialog}
+            onConfirm={actions.confirmDelete}
           />
         </PanelLayout>
       );
