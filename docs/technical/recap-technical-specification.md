@@ -35,19 +35,21 @@ Parent content script(채팅방 식별) + Chat-frame content script(DOM 수집) 
 
 Phase 03 구현 전에 사용자가 DevTools 콘솔로 구조만 확인했다(본문 미출력). 표본이 한 방이라 다른 방·긴 방은 구현 후 진단 패널로 다시 확인한다.
 
-| 항목          | 관찰                                                                                                                                                                    | 상태                    |
-| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- |
-| 프레임        | 채팅 `https://frame.pingpong.ai/v1/index.html#run&host&locale` 480×760, 같은 origin의 `/v1/warm.html`(0×0) 별도. 광고·reCAPTCHA iframe도 있음                           | VERIFIED                |
-| 스크롤 영역   | 메시지 행의 조상 중 `overflow-y-auto` + **`flex-col-reverse`** div. 맨 아래(최신)가 `scrollTop = 0`, 위로 갈수록 **음수**                                               | VERIFIED                |
-| 행 순서       | `data-index`가 클수록 최신. ID 숫자 N은 index가 커질수록 작아짐(= 시각이 늦어짐)과 일치                                                                                 | VERIFIED                |
-| 가상 스크롤   | 렌더링 행 14~27개. 코드로 `scrollTop`을 화면 80%씩 올리면(500~600ms 대기) 새 행이 1~2개씩 생김                                                                          | VERIFIED                |
-| 전체 수집     | 10회 스크롤·5.0초에 index 1~31 전부(빈 번호 0), 맨 위에 `0:first-guide` 행                                                                                              | VERIFIED (1개 방)       |
-| 시각 복원     | 최근 5개가 2026-12-04 00:39~00:40 KST로 순서대로 복원됨. 화면 표시 시각과의 대조는 아직                                                                                 | PARTIAL                 |
-| 캐릭터 메시지 | `.chat` 아래 `p` 여러 개. `p > em`만 있으면 지문, 일반 `p`는 대사. 이름표 `span.caption1`, 아바타가 앞쪽                                                                | VERIFIED (구조)         |
-| 사용자 메시지 | 행 안의 `div.ml-auto` 줄. 이름표 `span.caption1`, `.chat`에 **`p` 없이 텍스트가 직접** 있음                                                                             | VERIFIED (구조)         |
-| 내레이션      | 플롯 도입부(맨 처음 안내 바로 다음, ID가 1씩 이어지는 메시지 묶음)에 있음. 일반 `message-` 행, 말풍선 1개, **이름표·아바타 0개**(≡ 아이콘). 행 하나에 말풍선은 항상 1개 | VERIFIED (구조, 1개 방) |
-| 리롤          | 마지막 캐릭터 메시지가 `.swiper` 안. `.swiper-slide-active`에 본문, `.swiper-slide-next`에는 로딩 표시만. 아래에 버튼 줄                                                | VERIFIED (구조, 1개)    |
-| 플롯 제목     | **채팅 iframe 안** 헤더의 `span.title16`(truncate)에 제목(`data-testid="chat-header-profile"`도 iframe 안). top 문서에는 없음 → chat-frame content script가 읽는다      | VERIFIED (1개 방)       |
+| 항목          | 관찰                                                                                                                                                                                                                                                   | 상태                    |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------- |
+| 프레임        | 채팅 `https://frame.pingpong.ai/v1/index.html#run&host&locale` 480×760, 같은 origin의 `/v1/warm.html`(0×0) 별도. 광고·reCAPTCHA iframe도 있음                                                                                                          | VERIFIED                |
+| 스크롤 영역   | 메시지 행의 조상 중 `overflow-y-auto` + **`flex-col-reverse`** div. 맨 아래(최신)가 `scrollTop = 0`, 위로 갈수록 **음수**                                                                                                                              | VERIFIED                |
+| 행 순서       | `data-index`가 클수록 최신. ID 숫자 N은 index가 커질수록 작아짐(= 시각이 늦어짐)과 일치                                                                                                                                                                | VERIFIED                |
+| 가상 스크롤   | 렌더링 행 14~27개. 코드로 `scrollTop`을 화면 80%씩 올리면(500~600ms 대기) 새 행이 1~2개씩 생김                                                                                                                                                         | VERIFIED                |
+| 전체 수집     | 10회 스크롤·5.0초에 index 1~31 전부(빈 번호 0), 맨 위에 `0:first-guide` 행                                                                                                                                                                             | VERIFIED (1개 방)       |
+| 초기 불러오기 | 새로고침 직후 최근 메시지 일부(관찰 31개)만 목록에 있음. 맨 위에 닿으면 1.5초 안에 이전 메시지를 더 불러오고 index가 다시 1부터 매겨짐. **맨 처음 안내 행은 다 불러오기 전에도 목록 맨 위(index 0)에 있음** → 안내만으로 처음에 도달했다고 보지 않는다 | VERIFIED (1개 방, 43개) |
+| 로딩 표시     | `message-loading`·`loading-dots`가 리롤 메시지의 보이지 않는 다음 슬라이드 안에 늘 있음 → 생성 중 판단에서 뺀다                                                                                                                                        | VERIFIED (1개 방)       |
+| 시각 복원     | 최근 5개가 2026-12-04 00:39~00:40 KST로 순서대로 복원됨. 화면 표시 시각과의 대조는 아직                                                                                                                                                                | PARTIAL                 |
+| 캐릭터 메시지 | `.chat` 아래 `p` 여러 개. `p > em`만 있으면 지문, 일반 `p`는 대사. 이름표 `span.caption1`, 아바타가 앞쪽                                                                                                                                               | VERIFIED (구조)         |
+| 사용자 메시지 | 행 안의 `div.ml-auto` 줄. 이름표 `span.caption1`, `.chat`에 **`p` 없이 텍스트가 직접** 있음                                                                                                                                                            | VERIFIED (구조)         |
+| 내레이션      | 플롯 도입부(맨 처음 안내 바로 다음, ID가 1씩 이어지는 메시지 묶음)에 있음. 일반 `message-` 행, 말풍선 1개, **이름표·아바타 0개**(≡ 아이콘). 행 하나에 말풍선은 항상 1개                                                                                | VERIFIED (구조, 1개 방) |
+| 리롤          | 마지막 캐릭터 메시지가 `.swiper` 안. `.swiper-slide-active`에 본문, `.swiper-slide-next`에는 로딩 표시만. 아래에 버튼 줄                                                                                                                               | VERIFIED (구조, 1개)    |
+| 플롯 제목     | **채팅 iframe 안** 헤더의 `span.title16`(truncate)에 제목(`data-testid="chat-header-profile"`도 iframe 안). top 문서에는 없음 → chat-frame content script가 읽는다                                                                                     | VERIFIED (1개 방)       |
 
 ### DOM 후보
 
