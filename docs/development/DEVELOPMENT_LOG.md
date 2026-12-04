@@ -289,3 +289,19 @@
   - 프로덕션 빌드에서 개발 메뉴·Mock·서버 확인 문자열 검색: 없음(성공).
   - headless Chrome(CDP, 360×720, WXT dev 서버)에서 Figma와 비교: 로고 헤더 높이 49px·뒤로가기 헤더 57px(Figma 프레임과 같음), 버튼 높이 44px·radius 10px·font-weight 700, 아이콘 stroke 1.75, 긴 본문에서 문서 높이 = 뷰포트(본문만 스크롤)·헤더/하단 고정, 긴 제목 말줄임: 성공.
   - 실제 Chrome Side Panel 화면: 미검증(사용자 확인 필요).
+
+---
+
+## Phase 02-6. 마크업 2단계: S-01 서비스 진입 — 2026-12-04
+
+- **Figma 확인 (원격 Figma MCP)**: S-01-A~D(19:6, 19:29, 19:46, 19:66), S-01 공통 진입 정책 노트(19:89), Loading/StoryWeave(25:21), Icon placeholder(25:43), Icon map(27:205).
+- **수행**
+  - `components/common/status-view.tsx`: 아이콘 원(64px, popover 배경, 아이콘 28px) 또는 일러스트 + 제목(title/md) + 설명(body/sm, `\n` 줄바꿈 유지) + 액션. 좌우 32·상하 20 여백, 간격 16, 세로 가운데 정렬. `live`면 `role="status"`. Figma의 EntryStatusView와 StatusView가 같은 구조라 하나로 만들었고, S-03 빈 상태·조회 실패와 S-05 오류에서 재사용한다.
+  - `components/common/story-weave-loader.tsx`: `previously-on-loading.svg`를 `<img>`로 표시(원본 4:3, S-01-C는 120×90). 문구가 상태를 설명하므로 장식 이미지(`alt=""`).
+  - `features/entry/entry-status-view.tsx`: RoomContext → S-01-A~D 문구·아이콘(Globe, MessagesSquare, SearchX)·액션. 제타로 이동하기는 새 탭 링크(`https://zeta-ai.io/ko`, 기술 문서 PoC 관찰 주소, F-03). 다시 시도하기는 `retryRoomDetection` 동작으로 넘긴다(실제 재인식은 Phase 03).
+  - `ScreenView`에 `ScreenActions`(back, retryRoomDetection)를 추가했다. 개발 메뉴와 프로덕션 App은 지금은 빈 동작을 넘긴다.
+- **검증**
+  - `pnpm validate`: 성공. 프로덕션 빌드에 개발 메뉴·Mock 문자열 없음, S-01 문구는 포함: 성공.
+  - headless Chrome(CDP, 360×720)에서 S-01 4상태를 Figma와 비교: 좌우 32px·간격 16px, 아이콘 원 64px, 제목 17px/700, 버튼 높이 44px, 로더 120×90과 애니메이션 동작, S-01-C `role="status"`, 제타 링크 주소: 성공.
+  - 실제 Chrome Side Panel 화면, 제타로 이동하기 새 탭 열림: 미검증(사용자 확인 필요).
+- **상태 아이콘 색** (사용자 확정): Figma에 상태 아이콘 색이 지정되어 있지 않아(lucide placeholder만 있음) placeholder 점 색에 가까운 brand/300(`accent-foreground`)을 제안했고, 사용자가 그대로 쓰기로 했다. `StatusView` 한 곳에서 지정한다.
