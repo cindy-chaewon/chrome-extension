@@ -171,6 +171,10 @@
   * {
     @apply border-border outline-ring/50;
   }
+  /* Figma: lucide 아이콘 strokeWidth 1.75 (SVG 속성보다 CSS가 우선한다) */
+  .lucide {
+    stroke-width: 1.75;
+  }
   body {
     @apply bg-background text-foreground antialiased;
     /* 한글 본문은 단어 단위로 줄바꿈한다 (Figma 개발 메모) */

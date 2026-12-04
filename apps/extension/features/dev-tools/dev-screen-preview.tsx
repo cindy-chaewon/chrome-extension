@@ -1,0 +1,127 @@
+import { useId, useState } from 'react';
+import { AppHeader } from '@/components/common/app-header';
+import { PanelLayout } from '@/components/common/panel-layout';
+import { Button } from '@/components/ui/button';
+import { ScreenView } from '@/features/navigation/screen-view';
+import { screenCatalog } from '@/mocks/screen-catalog';
+import { ServerHealthCheck } from './server-health-check';
+
+/**
+ * 개발 빌드 전용: Side Panel 위쪽에서 화면 상태를 골라 Mock으로 렌더링한다.
+ * App에서 import.meta.env.DEV일 때만 동적 import하므로 프로덕션 번들에 들어가지 않는다.
+ */
+const allItems = screenCatalog.flatMap((group) => group.items);
+const BUTTON_GALLERY = 'dev:buttons';
+const LAYOUT_CHECK = 'dev:layout';
+
+export default function DevScreenPreview() {
+  const selectId = useId();
+  // ?screen=S-06:full 처럼 주소로 초기 화면을 고를 수 있다 (스크린샷 비교용).
+  const [selectedKey, setSelectedKey] = useState(
+    () =>
+      new URLSearchParams(window.location.search).get('screen') ??
+      allItems[0]?.key ??
+      BUTTON_GALLERY,
+  );
+  const [showHealth, setShowHealth] = useState(false);
+  const selected = allItems.find((item) => item.key === selectedKey);
+
+  return (
+    <div className="flex h-full min-h-0 flex-col">
+      <div className="flex shrink-0 flex-col gap-2 border-b-2 border-dashed border-warning bg-warning-soft px-3 py-2">
+        <div className="flex items-center gap-2">
+          <label htmlFor={selectId} className="shrink-0 text-caption-strong text-warning">
+            DEV 화면
+          </label>
+          <select
+            id={selectId}
+            value={selectedKey}
+            onChange={(event) => setSelectedKey(event.target.value)}
+            className="min-w-0 flex-1 rounded-sm border border-input bg-popover px-2 py-1 text-caption text-foreground"
+          >
+            {screenCatalog.map((group) => (
+              <optgroup key={group.label} label={group.label}>
+                {group.items.map((item) => (
+                  <option key={item.key} value={item.key}>
+                    {item.key}
+                  </option>
+                ))}
+              </optgroup>
+            ))}
+            <optgroup label="컴포넌트">
+              <option value={BUTTON_GALLERY}>Button</option>
+              <option value={LAYOUT_CHECK}>PanelLayout (긴 본문 + 하단 고정)</option>
+            </optgroup>
+          </select>
+          <button
+            type="button"
+            onClick={() => setShowHealth((value) => !value)}
+            className="shrink-0 text-caption text-warning underline"
+          >
+            서버
+          </button>
+        </div>
+        {showHealth && <ServerHealthCheck />}
+      </div>
+
+      <div className="min-h-0 flex-1">
+        {selected ? (
+          <ScreenView screen={selected.screen} onBack={() => undefined} />
+        ) : selectedKey === LAYOUT_CHECK ? (
+          <LayoutCheck />
+        ) : (
+          <ButtonGallery />
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** Figma 컴포넌트 매핑의 버튼 variant 확인용 */
+function ButtonGallery() {
+  return (
+    <div className="flex flex-col gap-3 p-4">
+      <Button>지난 이야기 만들기</Button>
+      <Button variant="secondary">복사하기</Button>
+      <Button variant="destructive">삭제하기</Button>
+      <Button disabled>저장할 수 없음</Button>
+      <div className="flex gap-2">
+        <Button className="flex-1">보러 가기</Button>
+        <Button variant="secondary" className="flex-1">
+          복사하기
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+/** 헤더·하단은 고정되고 본문만 스크롤되는지 확인용 */
+function LayoutCheck() {
+  return (
+    <PanelLayout
+      header={
+        <AppHeader
+          variant="back"
+          title="아주 긴 헤더 제목이 패널 너비를 넘어가면 말줄임으로 표시된다"
+          onBack={() => undefined}
+        />
+      }
+      bodyClassName="gap-4 px-5 py-6"
+      footer={
+        <div className="flex gap-2">
+          <Button className="flex-1">저장하기</Button>
+          <Button variant="secondary" className="flex-1">
+            복사하기
+          </Button>
+        </div>
+      }
+    >
+      {Array.from({ length: 30 }, (_, index) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: 고정 길이 확인용 목록
+        <p key={index} className="text-body-reading text-body">
+          {index + 1}. 본문 스크롤 확인용 문단입니다. 헤더와 하단 액션은 그대로 있어야 합니다.
+        </p>
+      ))}
+    </PanelLayout>
+  );
+}

@@ -1,15 +1,28 @@
-import { ServerHealthCheck } from '@/features/dev-tools/server-health-check';
+import { lazy, Suspense } from 'react';
+import type { Screen } from '@/features/navigation/screen';
+import { ScreenView } from '@/features/navigation/screen-view';
+
+/**
+ * 개발 빌드에서만 화면 상태 메뉴(Mock)를 불러온다.
+ * 프로덕션 빌드에서는 import.meta.env.DEV가 false로 치환되어 이 import가 번들에서 제거된다.
+ */
+const DevScreenPreview = import.meta.env.DEV
+  ? lazy(() => import('@/features/dev-tools/dev-screen-preview'))
+  : null;
+
+/** 채팅방 인식(Phase 03) 전까지의 시작 화면 */
+const INITIAL_SCREEN: Screen = { id: 'ENTRY', room: { status: 'DETECTING' } };
 
 export default function App() {
   return (
-    <main className="flex min-h-screen flex-col gap-8 bg-background p-6 text-foreground">
-      <header className="flex flex-col gap-2">
-        <h1 className="text-2xl font-semibold tracking-tight">PREVIOUSLY ON</h1>
-        <p className="text-sm text-muted-foreground">내가 만들어 온 이야기를 다시 만나다.</p>
-      </header>
-
-      {/* 개발 환경 검증용. 최종 사용자 화면에는 노출하지 않는다. */}
-      <ServerHealthCheck />
-    </main>
+    <div className="flex h-dvh flex-col">
+      {DevScreenPreview ? (
+        <Suspense>
+          <DevScreenPreview />
+        </Suspense>
+      ) : (
+        <ScreenView screen={INITIAL_SCREEN} onBack={() => undefined} />
+      )}
+    </div>
   );
 }
