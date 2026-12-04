@@ -368,3 +368,28 @@
   - S-03-D Skeleton 두 번째 카드의 가운데 막대만 높이가 14px(나머지 10px)라 10px로 맞췄다.
 - **버튼 커서** (사용자 요청): Tailwind v4는 버튼 기본 커서가 화살표라, `globals.css` base 레이어에 비활성이 아닌 `button`·`[role="button"]`은 손가락 커서로 지정했다(shadcn v4 안내). 카드·탭·일반 버튼·모달 버튼은 pointer, 비활성 버튼(저장할 수 없음·저장 중)은 default인 것을 headless Chrome에서 확인했다.
 - **미정 (Figma에 없음)**: 카드 마우스 오버 모양(테두리를 input 색으로 약간 밝게), 많아지면 추가 불러오기(S-03-A 노트, 방식 미정 → Phase 05에서 저장 개수 기준으로 결정).
+
+## Phase 02-10. 마크업 6단계: S-02 지난 이야기 만들기 — 2026-12-05
+
+- **shadcn 추가** (`pnpm dlx shadcn@4.24.0 add radio-group popover calendar`): 이번에도 추가된 `cn` 패키지와, 쓰지 않는 `date-fns` 직접 의존성을 제거했다. `react-day-picker`(10.0.2)는 남겼다.
+- **수행**
+  - `components/ui/radio-group.tsx`: 생성 코드가 Radix에 없는 `data-checked`를 써서 `data-[state=checked]`로 다시 작성(18px, border/strong 1.5px, 선택 시 brand 테두리 + 8px 점).
+  - `components/ui/popover.tsx`, `components/ui/calendar.tsx`: 한 날짜 선택만 쓰도록 줄였다. 내부 컴포넌트는 모듈 수준(Biome `noComponentHookFactories`). 선택 brand, 오늘 bg/muted, 비활성·바깥 날짜 text/tertiary.
+  - `features/range/range-selection-form.tsx`: 안내 문구 + RadioGroup 카드 2개(처음부터 지금까지 / 직접 날짜 선택). 선택 카드는 brand 1.5px 테두리 + brand/soft 배경. 직접 날짜 선택이면 카드 안에 시작일 ~ 종료일과 오류 문구(`role="alert"`)를 펼친다. 날짜 정보를 확인할 수 없으면 직접 날짜 선택을 비활성화하고 이유를 보인다.
+  - `features/range/date-range-field.tsx`: 시작일 ~ 종료일 두 칸(Figma DateInput)은 그대로 두고, 어느 칸을 눌러도 **기간 달력 하나**가 열린다(사용자 요청: 처음에는 칸마다 따로 달력을 열어 날짜를 따로 골라야 했다). 첫 클릭은 시작일, 두 번째 클릭은 종료일이 되며 고른 날짜는 바로 위 칸에 보이고, 종료일을 고르면 달력이 닫힌다. 시작일보다 이른 날을 누르면 시작일을 바꾸고, 같은 날을 두 번 누르면 하루 범위, 기간이 완성된 뒤 누르면 새로 시작한다(`range-selection-pick.ts` + 테스트 5개). 오늘 이후와 최초 플레이일 이전은 고를 수 없다. 오류면 danger 1.5px 테두리 + `aria-invalid`·`aria-describedby`. 닫히면 연 칸으로 포커스를 돌려준다.
+  - 달력 모양: 시작·종료일 brand, 사이 날짜 brand/soft 띠, 오늘 bg/muted.
+  - `features/range/range-selection-display.ts`(+ 테스트 8개): 검증 결과를 화면 문구·빨간 테두리 대상으로 바꾼다. 아직 고르지 않은 날짜는 오류로 보지 않고("시작일/종료일을 선택해 주세요" 문구 없음, 버튼만 비활성 — 사용자 결정), 첫 오류 하나만 보이며, 종료일 < 시작일이면 두 칸 모두 표시. 수집 결과 오류(NO_MESSAGES_IN_RANGE)는 입력이 올바를 때만, 테두리 없이 보인다.
+  - `features/range/generate-action.tsx`: 하단 고정 "지난 이야기 만들기"(유효한 범위일 때만 활성) + Gemini 전달 안내(F-16 Figma 문구).
+  - `ScreenActions`에 changeRangeSelection·startGeneration 추가. 개발 메뉴는 범위 변경을 화면 상태에 반영하고, 만들기 → S-05:inProgressAll Mock으로 보여 준다.
+  - `mocks/screen-states.ts`: futureDate 종료일을 2099-01-01로 바꿨다. 개발 메뉴는 실제 오늘(KST)로 검증해 날짜가 지나면 미래가 아니게 되기 때문이다.
+- **검증**
+  - `pnpm validate`: 성공(shared 98, server 5, extension 57 테스트). 프로덕션 빌드에 개발 메뉴·Mock 문자열 없음: 성공. 달력 locale은 ko만 포함됨을 확인했다.
+  - headless Chrome(CDP, 360×720)에서 S-02 all·customEmpty·customValid·endBeforeStart·futureDate·beforeFirstPlay·dateUnavailable·noMessagesInRange와 열린 달력을 Figma S-02-A~C와 비교: 성공. 1.5px 테두리는 Chrome 계산값이 1px로 나온다(브라우저 반올림, 인라인 1.5px 요소도 같음). Figma 값을 유지했다.
+  - 상호작용: 마우스·화살표 키로 범위 전환, 직접 날짜 선택 전환 시 날짜 초기화, 기간 달력에서 마우스(1일 → 4일)·키보드(화살표 + Enter)로 시작일·종료일 선택, 첫 클릭 후 시작일 칸 표시와 문구 없음, 종료일 선택 후 달력 닫힘과 포커스 복귀, ESC 닫기, 두 날짜를 고르면 버튼 활성, 만들기 → S-05: 성공. 키보드 포커스 문제는 TROUBLESHOOTING 18.
+  - 실제 Chrome Side Panel 화면: 미검증(사용자 확인 필요).
+- **참고**: 프로덕션 sidepanel 청크가 610kB가 되어 Vite 500kB 경고가 나온다(react-day-picker·날짜 계산 포함). 로컬 확장 프로그램이라 로딩 영향은 작아 그대로 두었다.
+- **미정·Figma에 없음 (사용자 확인 필요)**
+  - 열린 달력 Popover 시안이 없어 프로젝트 토큰으로 맞췄다.
+  - 빈 날짜 칸 문구 '날짜 선택', 직접 날짜 선택 비활성 카드 모양과 설명 문구.
+  - Figma는 칸마다 DateInput(Popover + Calendar)이지만, 사용자 요청으로 두 칸이 기간 달력 하나를 함께 쓴다. 두 칸 모양은 Figma 그대로다.
+  - S-02-A 노트의 "기록 보호 조건 충족 시에만 개수 표시"는 D-22로 대체되었다.
