@@ -176,3 +176,12 @@ PREVIOUSLY ON의 기술 의사결정 기록. 각 항목에 결정 주체를 표�
   - 커스텀 색 유틸리티 이름: `--color-body`(`text-body`), `--color-tertiary`(`text-tertiary`). 글자 크기 토큰 `text-body-md` 등과 이름이 겹치지 않는다.
 - **Trade-off**: shadcn 컴포넌트를 새로 추가하면 기본 radius·색이 Figma와 다를 수 있어 화면 단계에서 맞춰야 한다.
 - **Verification**: 성공(유틸리티 컴파일, validate, headless 렌더링, 실제 Chrome Side Panel 사용자 확인).
+
+## D-18. Side Panel 화면 전환과 UI 의존성 추가 방식 [사용자 확정]
+
+- **Context**: Side Panel은 `sidepanel.html` 한 페이지이고 주소창이 없다. 화면은 6개(S-01·02·03·05·06·07), 모달은 2개(M-02·03)다.
+- **Decision**
+  - 화면 전환은 라우터 라이브러리 없이 React state로 관리한다. 현재 화면과 그 화면에 필요한 데이터를 하나의 discriminated union 타입으로 표현한다.
+  - shadcn 컴포넌트와 관련 의존성(lucide-react, sonner, react-day-picker 등)은 한꺼번에 설치하지 않고, 해당 컴포넌트를 쓰는 화면을 만들 때 추가한다.
+- **Reason**: 화면 수가 적고 뒤로가기 목적지가 화면마다 고정되어 있어(기능명세서·Screen Flow) 히스토리 스택이나 URL이 필요 없다. 쓰지 않는 의존성을 미리 두지 않는다.
+- **Trade-off**: 화면이 크게 늘거나 히스토리 기반 뒤로가기가 필요해지면 라우터 도입을 다시 검토한다. 컴포넌트를 추가할 때마다 shadcn 보정(CLAUDE.md shadcn 규칙)을 확인해야 한다.
