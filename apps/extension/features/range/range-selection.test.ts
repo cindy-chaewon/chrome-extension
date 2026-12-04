@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   RANGE_SELECTION_ERROR_MESSAGES,
   type RangeSelectionContext,
+  rangeSelectionFromRequestedRange,
   validateRangeSelection,
 } from './range-selection';
 
@@ -105,5 +106,18 @@ describe('validateRangeSelection', () => {
     for (const message of Object.values(RANGE_SELECTION_ERROR_MESSAGES)) {
       expect(message.trim()).not.toBe('');
     }
+  });
+});
+
+describe('rangeSelectionFromRequestedRange', () => {
+  it('요청 범위를 S-02 선택값으로 되돌린다', () => {
+    expect(rangeSelectionFromRequestedRange({ type: 'ALL' })).toEqual({ mode: 'ALL' });
+    expect(
+      rangeSelectionFromRequestedRange({
+        type: 'CUSTOM',
+        startDate: '2026-11-25',
+        endDate: '2026-12-01',
+      }),
+    ).toEqual({ mode: 'CUSTOM', startDate: '2026-11-25', endDate: '2026-12-01' });
   });
 });

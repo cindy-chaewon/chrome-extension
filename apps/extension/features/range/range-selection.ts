@@ -85,3 +85,10 @@ export function validateRangeSelection(
   if (errors.length > 0 || !validStart || !validEnd) return { ok: false, errors };
   return { ok: true, range: { type: 'CUSTOM', startDate: validStart, endDate: validEnd } };
 }
+
+/** S-05에서 S-02로 돌아갈 때 기존 범위를 유지한다 (F-31 만들기 취소, F-36 범위 다시 선택) */
+export function rangeSelectionFromRequestedRange(range: RequestedRange): RangeSelection {
+  return range.type === 'ALL'
+    ? { mode: 'ALL' }
+    : { mode: 'CUSTOM', startDate: range.startDate, endDate: range.endDate };
+}

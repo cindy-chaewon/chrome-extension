@@ -2,8 +2,10 @@ import { useId, useState } from 'react';
 import { AppHeader } from '@/components/common/app-header';
 import { PanelLayout } from '@/components/common/panel-layout';
 import { Button } from '@/components/ui/button';
+import { GENERATION_TOAST } from '@/features/generation/generation-messages';
 import type { Screen } from '@/features/navigation/screen';
 import { type ScreenActions, ScreenView } from '@/features/navigation/screen-view';
+import { rangeSelectionFromRequestedRange } from '@/features/range/range-selection';
 import { RECAP_TOAST } from '@/features/recap/recap-messages';
 import { showToast } from '@/lib/toast';
 import { screenCatalog } from '@/mocks/screen-catalog';
@@ -22,6 +24,21 @@ function withDialog(screen: Screen, open: boolean): Screen {
   if (screen.id === 'RESULT') return { ...screen, dialog: open ? 'UNSAVED_EXIT' : null };
   if (screen.id === 'SAVED_DETAIL') return { ...screen, dialog: open ? 'DELETE_CONFIRM' : null };
   return screen;
+}
+
+/** S-05 → S-02로 돌아갈 때 기존 범위를 유지한 S-02 Mock (선택 기간에 대화 없음이면 그 오류도 함께) */
+function homeWithRange(generating: Screen | undefined): Screen | null {
+  const home = allItems.find((item) => item.key === 'S-02:all')?.screen;
+  if (generating?.id !== 'GENERATING' || home?.id !== 'HOME_CREATE') return null;
+  const { generation } = generating;
+  return {
+    ...home,
+    selection: rangeSelectionFromRequestedRange(generation.range),
+    rangeError:
+      generation.status === 'FAILED' && generation.error.code === 'NO_MESSAGES_IN_RANGE'
+        ? 'NO_MESSAGES_IN_RANGE'
+        : null,
+  };
 }
 
 export default function DevScreenPreview() {
@@ -57,7 +74,22 @@ export default function DevScreenPreview() {
     changeRangeSelection: (selection) => {
       if (screen?.id === 'HOME_CREATE') setOverride({ ...screen, selection, rangeError: null });
     },
-    startGeneration: () => selectScreen('S-05:inProgressAll'),
+    // 생성 시작·다시 시도 → 같은 범위의 생성 중 화면 (완료 → S-06 자동 이동은 Phase 05)
+    startGeneration: (range) =>
+      setOverride({ id: 'GENERATING', generation: { status: 'IN_PROGRESS', range } }),
+    cancelGeneration: () => {
+      setOverride(homeWithRange(screen));
+      showToast(GENERATION_TOAST.canceled);
+    },
+    retryGeneration: () => {
+      if (screen?.id === 'GENERATING')
+        setOverride({
+          id: 'GENERATING',
+          generation: { status: 'IN_PROGRESS', range: screen.generation.range },
+        });
+    },
+    reselectRange: () => setOverride(homeWithRange(screen)),
+    leaveGeneration: () => selectScreen('S-02:all'),
     // S-02 ↔ S-03 탭은 해당 Mock 화면으로 바꿔 보여 준다
     selectHomeTab: (tab) => selectScreen(tab === 'CREATE' ? 'S-02:all' : 'S-03:list'),
     openSavedRecap: () => selectScreen('S-07:detail'),

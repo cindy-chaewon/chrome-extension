@@ -2,7 +2,13 @@ import type { RequestedRange, SavedRecap } from '@previously-on/shared';
 import { AppHeader } from '@/components/common/app-header';
 import { ConfirmDialog } from '@/components/common/confirm-dialog';
 import { PanelLayout } from '@/components/common/panel-layout';
+import { Button } from '@/components/ui/button';
 import { EntryStatusView } from '@/features/entry/entry-status-view';
+import {
+  GenerationErrorActions,
+  GenerationErrorView,
+} from '@/features/generation/generation-error-view';
+import { GenerationProgressView } from '@/features/generation/generation-progress-view';
 import { HomeLayout, type HomeTab } from '@/features/home/home-layout';
 import { GenerateAction } from '@/features/range/generate-action';
 import { type RangeSelection, validateRangeSelection } from '@/features/range/range-selection';
@@ -22,6 +28,14 @@ export interface ScreenActions {
   changeRangeSelection: (selection: RangeSelection) => void;
   /** S-02 지난 이야기 만들기 (유효한 범위일 때만 호출된다 → S-05) */
   startGeneration: (range: RequestedRange) => void;
+  /** S-05 만들기 취소 (→ S-02, 기존 범위 유지 + Toast) */
+  cancelGeneration: () => void;
+  /** S-05 오류 다시 시도 (같은 범위로 수집 단계부터) */
+  retryGeneration: () => void;
+  /** S-05 오류 범위 다시 선택 (→ S-02, 기존 범위 유지) */
+  reselectRange: () => void;
+  /** S-05 오류 돌아가기 (→ S-02) */
+  leaveGeneration: () => void;
   /** S-02 ↔ S-03 탭 전환 (S-03 빈 상태의 지난 이야기 만들기 포함) */
   selectHomeTab: (tab: HomeTab) => void;
   /** S-03 카드 → S-07 */
@@ -107,12 +121,37 @@ export function ScreenView({ screen, actions }: ScreenViewProps) {
           />
         </HomeLayout>
       );
-    case 'GENERATING':
+    case 'GENERATING': {
+      const { generation } = screen;
+      const errorActions = {
+        RETRY: actions.retryGeneration,
+        RESELECT_RANGE: actions.reselectRange,
+        GO_BACK: actions.leaveGeneration,
+      };
       return (
-        <PanelLayout header={<AppHeader variant="title" title="지난 이야기 만들기" />}>
-          <NotImplemented screen={screen} />
+        <PanelLayout
+          header={<AppHeader variant="title" title="지난 이야기 만들기" />}
+          footer={
+            generation.status === 'IN_PROGRESS' ? (
+              <Button variant="secondary" onClick={actions.cancelGeneration}>
+                만들기 취소
+              </Button>
+            ) : (
+              <GenerationErrorActions
+                error={generation.error}
+                onAction={(action) => errorActions[action]()}
+              />
+            )
+          }
+        >
+          {generation.status === 'IN_PROGRESS' ? (
+            <GenerationProgressView range={generation.range} />
+          ) : (
+            <GenerationErrorView error={generation.error} />
+          )}
         </PanelLayout>
       );
+    }
     case 'RESULT':
       return (
         <PanelLayout
@@ -164,10 +203,4 @@ export function ScreenView({ screen, actions }: ScreenViewProps) {
         </PanelLayout>
       );
   }
-}
-
-/** 아직 마크업하지 않은 화면. 개발 빌드에서만 안내를 표시한다. */
-function NotImplemented({ screen }: { screen: Screen }) {
-  if (!import.meta.env.DEV) return null;
-  return <p className="p-4 text-caption text-tertiary">{screen.id} 본문은 아직 마크업 전입니다.</p>;
 }
