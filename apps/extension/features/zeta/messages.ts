@@ -73,28 +73,89 @@ export const SpikePongSchema = z.object({
   at: z.number(),
 });
 
+/** 파싱한 메시지 행 (collect/parse-message.ts `ParsedMessageRow`와 같은 모양) */
+export const ParsedMessageRowSchema = z.object({
+  messageId: z.string(),
+  observedIndex: z.number().int(),
+  time: z.discriminatedUnion('status', [
+    z.object({
+      status: z.literal('OK'),
+      epochMs: z.number(),
+      source: z.literal('MESSAGE_ID_RULE'),
+    }),
+    z.object({
+      status: z.literal('UNAVAILABLE'),
+      reason: z.enum(['ID_PARSE_FAILED', 'OUT_OF_RANGE']),
+    }),
+  ]),
+  blocks: z.array(MessageBlockSchema),
+  hasUnparsedContent: z.boolean(),
+});
+
 /** 개발 빌드 전용 DEBUG_PARSE_VISIBLE_MESSAGES 응답. 메모리에서 화면 확인에만 쓰고 저장·전송하지 않는다 */
 export const DebugVisibleMessagesSchema = z.object({
   /** 메시지 행 선택자에 걸렸지만 메시지로 해석하지 못한 행 수 */
   skippedRows: z.number().int().nonnegative(),
-  rows: z.array(
-    z.object({
-      messageId: z.string(),
-      observedIndex: z.number().int(),
-      time: z.discriminatedUnion('status', [
-        z.object({
-          status: z.literal('OK'),
-          epochMs: z.number(),
-          source: z.literal('MESSAGE_ID_RULE'),
-        }),
-        z.object({
-          status: z.literal('UNAVAILABLE'),
-          reason: z.enum(['ID_PARSE_FAILED', 'OUT_OF_RANGE']),
-        }),
-      ]),
-      blocks: z.array(MessageBlockSchema),
-      hasUnparsedContent: z.boolean(),
-    }),
-  ),
+  rows: z.array(ParsedMessageRowSchema),
 });
 export type DebugVisibleMessages = z.infer<typeof DebugVisibleMessagesSchema>;
+
+/**
+ * 자동 스크롤 수집 Port (`browser.tabs.connect(tabId, { frameId, name: COLLECT_PORT_NAME })`).
+ * Side Panel이 닫히거나 Port를 끊으면 프레임은 수집을 멈추고 스크롤을 되돌린다.
+ * 수집 결과는 Side Panel 메모리에만 둔다(저장하지 않는다).
+ */
+export const COLLECT_PORT_NAME = 'collect';
+
+export const CollectRequestSchema = z.discriminatedUnion('type', [
+  z.object({
+    type: z.literal('START'),
+    sessionId: z.string().min(1),
+    /** 직접 날짜 선택의 시작 시각(KST 00:00). 전체면 null */
+    stopBeforeEpochMs: z.number().nullable(),
+  }),
+  z.object({ type: z.literal('CANCEL'), sessionId: z.string().min(1) }),
+]);
+export type CollectRequest = z.infer<typeof CollectRequestSchema>;
+
+const EvidenceSchema = z.enum(['CONFIRMED', 'MISSING', 'UNKNOWN']);
+
+export const CollectOutcomeSchema = z.object({
+  status: z.enum(['DONE', 'CANCELLED', 'ABORTED_CONTEXT_CHANGED']),
+  stopReason: z.enum([
+    'REACHED_FIRST_GUIDE',
+    'REACHED_RANGE_START',
+    'STUCK',
+    'LIMIT_STEPS',
+    'LIMIT_TIME',
+    'LIMIT_MESSAGES',
+    'CANCELLED',
+    'CONTEXT_CHANGED',
+  ]),
+  messages: z.array(ParsedMessageRowSchema),
+  evidence: z.object({
+    startBoundary: EvidenceSchema,
+    endBoundary: EvidenceSchema,
+    continuity: EvidenceSchema,
+  }),
+  contentChanged: z.boolean(),
+  stats: z.object({
+    steps: z.number().int().nonnegative(),
+    durationMs: z.number().nonnegative(),
+    restored: z.boolean(),
+    newAfterStart: z.number().int().nonnegative(),
+  }),
+});
+
+export const CollectEventSchema = z.discriminatedUnion('type', [
+  z.object({
+    type: z.literal('PROGRESS'),
+    sessionId: z.string(),
+    steps: z.number().int().nonnegative(),
+    collected: z.number().int().nonnegative(),
+  }),
+  z.object({ type: z.literal('RESULT'), sessionId: z.string(), outcome: CollectOutcomeSchema }),
+  /** 스크롤 영역을 찾지 못함(채팅창이 아직 없음 등) */
+  z.object({ type: z.literal('FAILED'), sessionId: z.string(), reason: z.literal('NO_SCROLLER') }),
+]);
+export type CollectEvent = z.infer<typeof CollectEventSchema>;

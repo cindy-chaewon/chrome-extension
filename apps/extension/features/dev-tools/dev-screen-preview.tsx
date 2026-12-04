@@ -132,7 +132,7 @@ export default function DevScreenPreview() {
               </optgroup>
             ))}
             <optgroup label="제타 연동 확인">
-              <option value={ZETA_CHECK}>제타 연결 확인 · 파서 (03-1·03-3)</option>
+              <option value={ZETA_CHECK}>제타 연결 · 파서 · 수집 (03-1·03-3·03-4)</option>
             </optgroup>
             <optgroup label="컴포넌트">
               <option value={BUTTON_GALLERY}>Button</option>

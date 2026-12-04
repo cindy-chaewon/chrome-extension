@@ -8,6 +8,7 @@ import {
   getPageInfo,
 } from '@/features/zeta/frame-client';
 import { type PageInfo, SPIKE_PORT_NAME, SpikePongSchema } from '@/features/zeta/messages';
+import { CollectionCheck } from './collection-check';
 import { VisibleMessagesCheck } from './visible-messages-check';
 
 /**
@@ -106,7 +107,7 @@ export function ZetaConnectionCheck() {
 
   return (
     <section className="flex flex-col gap-3 p-4 text-caption">
-      <h2 className="text-body-md-strong">제타 연결 확인 (Phase 03-1 · 03-3)</h2>
+      <h2 className="text-body-md-strong">제타 연결 확인 (Phase 03-1 · 03-3 · 03-4)</h2>
       <p className="text-muted-foreground">
         제타 채팅방 탭을 띄운 상태에서 누르세요. 확장 프로그램을 새로 고친 뒤에는 제타 탭도
         새로고침해야 Content Script가 들어가요.
@@ -153,7 +154,10 @@ export function ZetaConnectionCheck() {
             Port {PORT_TEST_SECONDS}초 테스트
           </Button>
           {snapshot.tabId !== null && (
-            <VisibleMessagesCheck tabId={snapshot.tabId} frameId={frame.frameId} />
+            <>
+              <VisibleMessagesCheck tabId={snapshot.tabId} frameId={frame.frameId} />
+              <CollectionCheck tabId={snapshot.tabId} frameId={frame.frameId} />
+            </>
           )}
         </div>
       ))}

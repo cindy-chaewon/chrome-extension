@@ -98,9 +98,14 @@ export function useActiveRoom(): RoomDetection & { retry: () => void } {
 /**
  * 최초 플레이일은 맨 처음 안내가 보일 때만 알 수 있고, 채팅방마다 바뀌지 않는다.
  * 같은 채팅방을 다시 인식할 때 안내가 화면 밖으로 사라졌어도 이미 알아낸 날짜를 유지한다.
+ * 제타는 이전 대화를 다 불러오기 전에도 맨 처음 안내를 보여 주므로, 처음 읽은 날짜가 실제보다 늦을 수 있다.
+ * 그래서 알아낸 날짜 중 가장 이른 날짜를 쓴다.
  */
 function keepKnownFirstPlayDate(previous: RoomDetection, next: RoomDetection): RoomDetection {
   if (previous.room.status !== 'READY' || next.room.status !== 'READY') return next;
-  if (next.room.firstPlayDate !== null || previous.room.roomId !== next.room.roomId) return next;
-  return { ...next, room: { ...next.room, firstPlayDate: previous.room.firstPlayDate } };
+  if (previous.room.roomId !== next.room.roomId) return next;
+  const known = previous.room.firstPlayDate;
+  const found = next.room.firstPlayDate;
+  const earliest = known === null ? found : found === null || known < found ? known : found;
+  return { ...next, room: { ...next.room, firstPlayDate: earliest } };
 }

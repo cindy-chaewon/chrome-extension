@@ -42,7 +42,7 @@ export function VisibleMessagesCheck({ tabId, frameId }: { tabId: number; frameI
   );
 }
 
-function ParseResult({ result }: { result: DebugVisibleMessages }) {
+export function ParseResult({ result }: { result: DebugVisibleMessages }) {
   const blocks = result.rows.flatMap((row) => row.blocks);
   const paragraphs = blocks.flatMap((block) => block.paragraphs);
   const count = <T extends string>(values: T[]) =>
@@ -67,13 +67,14 @@ function ParseResult({ result }: { result: DebugVisibleMessages }) {
         문단: {count(paragraphs.map((paragraph) => paragraph.kind)) || '없음'}
       </p>
       <ol className="flex flex-col gap-2">
-        {result.rows.map((row) => (
+        {result.rows.map((row, position) => (
           <li
             key={row.messageId}
             className={`rounded-md border p-2 ${row.hasUnparsedContent ? 'border-destructive' : 'border-border'}`}
           >
             <p className="text-muted-foreground">
-              #{row.observedIndex} ·{' '}
+              {/* 행 index는 이전 대화를 더 불러오면 다시 매겨진다. 목록 순서와 따로 보여 준다 */}#
+              {position + 1} (행 {row.observedIndex}) ·{' '}
               {row.time.status === 'OK'
                 ? kstTime.format(row.time.epochMs)
                 : `시각 ${row.time.reason}`}

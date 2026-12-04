@@ -1,5 +1,9 @@
 import { type Browser, browser } from 'wxt/browser';
+import type { z } from 'zod';
 import {
+  COLLECT_PORT_NAME,
+  CollectEventSchema,
+  type CollectOutcomeSchema,
   ContentEventSchema,
   type DebugVisibleMessages,
   DebugVisibleMessagesSchema,
@@ -110,4 +114,70 @@ export async function debugParseVisibleMessages(
   } catch {
     return null;
   }
+}
+
+export type FrameCollectOutcome = z.infer<typeof CollectOutcomeSchema>;
+
+export type FrameCollectResult =
+  | { status: 'RESULT'; outcome: FrameCollectOutcome }
+  /** NO_SCROLLER: 채팅창 스크롤 영역 없음. DISCONNECTED: 결과 전에 프레임이 사라짐(새로고침·이동 등) */
+  | { status: 'FAILED'; reason: 'NO_SCROLLER' | 'DISCONNECTED' }
+  /** 이쪽에서 cancel()함. 프레임은 결과를 보내지 않는다 */
+  | { status: 'CANCELLED' };
+
+export interface FrameCollection {
+  result: Promise<FrameCollectResult>;
+  /** 수집을 멈춘다. 프레임은 스크롤을 되돌리고, 이 수집의 늦은 결과는 버린다 */
+  cancel(): void;
+}
+
+/**
+ * 채팅 프레임에 Port를 열어 자동 스크롤 수집을 시작한다.
+ * 세션 ID가 다른 응답은 버린다. 취소하면 Port를 끊어 프레임이 멈추게 한다.
+ */
+export function startFrameCollection(
+  tabId: number,
+  frameId: number,
+  options: {
+    stopBeforeEpochMs: number | null;
+    onProgress?: (progress: { steps: number; collected: number }) => void;
+  },
+): FrameCollection {
+  const sessionId = crypto.randomUUID();
+  const port = browser.tabs.connect(tabId, { frameId, name: COLLECT_PORT_NAME });
+  let settled = false;
+  let resolveResult: (result: FrameCollectResult) => void = () => undefined;
+  const result = new Promise<FrameCollectResult>((resolve) => {
+    resolveResult = (value) => {
+      if (settled) return;
+      settled = true;
+      resolve(value);
+    };
+  });
+
+  port.onMessage.addListener((message: unknown) => {
+    const event = CollectEventSchema.safeParse(message);
+    if (!event.success || event.data.sessionId !== sessionId || settled) return;
+    if (event.data.type === 'PROGRESS') {
+      options.onProgress?.({ steps: event.data.steps, collected: event.data.collected });
+      return;
+    }
+    if (event.data.type === 'RESULT') {
+      resolveResult({ status: 'RESULT', outcome: event.data.outcome });
+    } else {
+      resolveResult({ status: 'FAILED', reason: event.data.reason });
+    }
+    port.disconnect();
+  });
+  port.onDisconnect.addListener(() => resolveResult({ status: 'FAILED', reason: 'DISCONNECTED' }));
+  port.postMessage({ type: 'START', sessionId, stopBeforeEpochMs: options.stopBeforeEpochMs });
+
+  return {
+    result,
+    cancel() {
+      if (settled) return;
+      resolveResult({ status: 'CANCELLED' });
+      port.disconnect();
+    },
+  };
 }
