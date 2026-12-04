@@ -4,7 +4,7 @@ import type { RecapErrorAction } from '@/features/recap/recap-error';
 /**
  * S-05 문구.
  * Figma S-05-E에는 "대화 수집 불완전" 예시 문구 하나만 있다("같은 레이아웃에 제목·설명·CTA만 교체").
- * 나머지 오류 문구는 기능명세서 오류 유형별 처리 표에 맞춘 임시 문구다 — 사용자 확인 필요.
+ * 나머지 오류 문구는 기능명세서 오류 유형별 처리 표에 맞춰 정했다(사용자 확인, DECISIONS D-23).
  * 서버가 준 message는 화면에 보이지 않는다.
  */
 export const GENERATION_ERROR_COPY: Record<RecapErrorCode, { title: string; description: string }> =
@@ -72,7 +72,7 @@ export const GENERATION_ERROR_ACTION_LABELS: Record<RecapErrorAction, string> = 
   GO_BACK: '돌아가기',
 };
 
-/** S-05 Toast. Figma는 "만들기 취소 → S-02 + 토스트", "채팅방 변경 → 작업 종료 + 토스트"만 정해 문구는 임시 — 사용자 확인 필요 */
+/** S-05 Toast. Figma는 "만들기 취소 → S-02 + 토스트", "채팅방 변경 → 작업 종료 + 토스트"만 정해 문구를 따로 정했다(사용자 확인, D-23) */
 export const GENERATION_TOAST = {
   canceled: '지난 이야기 만들기를 취소했어요.',
   contextChanged: '채팅방이 바뀌어 지난 이야기 만들기를 멈췄어요.',
