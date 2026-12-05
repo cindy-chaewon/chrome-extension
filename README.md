@@ -95,6 +95,7 @@
 ├── docs/
 │   ├── functional-specification.md      # 기능명세서 v3.0 (MVP Final)
 │   ├── recap-technical-specification.md # 기술 명세(수집·완료 판정·Schema·Gemini)와 Chrome 검증 결과
+│   ├── DECISIONS.md                     # 설계 결정 기록(D-01~D-33)
 │   └── images/readme/                   # README 화면 미리보기 스크린샷
 ├── .claude/skills/commit/               # Claude Code 커밋 스킬
 ├── .husky/                              # pre-commit (Biome) · commit-msg
@@ -267,4 +268,5 @@ pnpm validate        # check → typecheck → test → build (실패 시 non-ze
 - [docs/functional-specification.md](docs/functional-specification.md): 기능명세서 v3.0 (제품 기능·동작 기준)
 - [Figma 최종 디자인과 Screen Flow](https://www.figma.com/design/LczkpQb3LBJxet1Ts7MLDi/%EC%A0%9C%ED%83%80): 시각적 디자인·화면 상태·인터랙션 기준
 - [docs/recap-technical-specification.md](docs/recap-technical-specification.md): 기술 명세(v1.0.0 기준). 제타 DOM 관찰, 수집 알고리즘·완료 판정, Shared Schema, Gemini 구조화 응답, Chrome 검증 결과
+- [docs/DECISIONS.md](docs/DECISIONS.md): 설계 결정 기록(D-01~D-33). 코드 주석과 문서의 D-번호가 가리키는 원문
 - [CLAUDE.md](CLAUDE.md): AI 협업 규칙과 프로젝트 규칙
