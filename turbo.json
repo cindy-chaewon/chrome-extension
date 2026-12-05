@@ -35,7 +35,14 @@
       "dependsOn": ["^build"],
       "cache": false,
       "persistent": true,
-      "passThroughEnv": ["HOST", "PORT", "GEMINI_API_KEY"]
+      "passThroughEnv": [
+        "HOST",
+        "PORT",
+        "GEMINI_API_KEY",
+        "GEMINI_MODEL",
+        "GEMINI_TIMEOUT_MS",
+        "RECAP_RATE_LIMIT_PER_MINUTE"
+      ]
     }
   }
 }

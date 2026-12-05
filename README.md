@@ -169,12 +169,15 @@ cp apps/server/.env.example apps/server/.env
 cp apps/extension/.env.example apps/extension/.env
 ```
 
-| 파일                  | 변수                      | 기본값                  | 설명                                                                               |
-| --------------------- | ------------------------- | ----------------------- | ---------------------------------------------------------------------------------- |
-| `apps/server/.env`    | `HOST`                    | `127.0.0.1`             | Loopback 바인딩 (외부 네트워크 비노출)                                             |
-|                       | `PORT`                    | `3000`                  |                                                                                    |
-|                       | `GEMINI_API_KEY`          | (비움)                  | 다음 Phase에서 사용. **서버 전용 비밀값**                                          |
-| `apps/extension/.env` | `WXT_PUBLIC_API_BASE_URL` | `http://127.0.0.1:3000` | 공개 값(빌드 결과물에 포함). Manifest host_permissions가 이 origin으로 자동 생성됨 |
+| 파일                  | 변수                          | 기본값                  | 설명                                                                               |
+| --------------------- | ----------------------------- | ----------------------- | ---------------------------------------------------------------------------------- |
+| `apps/server/.env`    | `HOST`                        | `127.0.0.1`             | Loopback 바인딩 (외부 네트워크 비노출)                                             |
+|                       | `PORT`                        | `3000`                  |                                                                                    |
+|                       | `GEMINI_API_KEY`              | (비움)                  | **서버 전용 비밀값**. 비어 있으면 생성 요청만 `INTERNAL_ERROR`                     |
+|                       | `GEMINI_MODEL`                | `gemini-3.8-flash`      | 고정(stable) 모델 버전                                                             |
+|                       | `GEMINI_TIMEOUT_MS`           | `120000`                | 넘으면 `PROVIDER_TIMEOUT`                                                          |
+|                       | `RECAP_RATE_LIMIT_PER_MINUTE` | `5`                     | 서버 전체 분당 생성 상한(동시 생성 1건). 넘으면 `RATE_LIMITED`                     |
+| `apps/extension/.env` | `WXT_PUBLIC_API_BASE_URL`     | `http://127.0.0.1:3000` | 공개 값(빌드 결과물에 포함). Manifest host_permissions가 이 origin으로 자동 생성됨 |
 
 - 실제 `.env`는 Git에서 제외됩니다. `WXT_PUBLIC_*`에는 절대 비밀정보를 넣지 마세요.
 - 서버 `.env`가 없으면 기본값으로 실행되고, 셸이나 배포 플랫폼의 환경변수가 `.env`보다 우선합니다.
