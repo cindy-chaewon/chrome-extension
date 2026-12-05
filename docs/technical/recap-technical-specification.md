@@ -349,7 +349,7 @@ POST /api/recaps/generate: 입력 Zod/크기/요청 정책 검사 → 시스템 
 
 Figma 아이콘: Sparkles(overview), BookOpen(narrative), Users(RELATIONSHIPS), Swords(CONFLICTS), Search(CLUES), Globe2(WORLD), Map(JOURNEY), Star(MOMENTS), Hourglass(unfinished). 실제 설치 버전의 export 이름 확인. 내부 enum 라벨은 사용자에게 표시하지 않는다. S-06/S-07은 동일한 RecapDetail과 섹션 컴포넌트 재사용. 문자열은 React 평문 렌더링(HTML 주입 금지). 빈 배열은 섹션 자체 숨김. S-06 저장하기/복사하기, 저장 성공 후 보러 가기/복사하기. 보러 가기는 S-03 목록. S-07 복사하기/삭제하기, AI 재호출 없음. 긴 본문 스크롤 및 하단 액션 고정. 원형 미해결 표시 등은 실제 확정 디자인대로 비대화형 표시.
 
-### 저장·복사 상태 [설계 제안]
+### 저장·복사 상태 [구현: Phase 05, DECISIONS D-29]
 
 | 저장 상태   | S-06 하단 버튼                                           | 근거              |
 | ----------- | -------------------------------------------------------- | ----------------- |
@@ -359,8 +359,9 @@ Figma 아이콘: Sparkles(overview), BookOpen(narrative), Users(RELATIONSHIPS), 
 | FAILED      | "저장 다시 시도" · 복사하기, 결과 유지                   | S-06-B Note       |
 | UNAVAILABLE | "저장할 수 없음"(비활성) · 복사하기, 헤더 아래 고정 안내 | S-06-D, F-44      |
 
-- 저장 공간 부족은 chrome.storage.local 쓰기 실패로 판단한다(실제 오류 형태는 Phase 05 검증). 기존 기록은 자동 삭제하지 않는다.
-- 복사(F-42·F-49)는 화면 표시 순서대로 섹션 제목과 내용을 평문으로 묶고, 빈 섹션과 내부 enum 값은 넣지 않는다. 세부 형식은 구현 단계에서 정한다.
+- 저장 공간 부족은 chrome.storage.local 쓰기 실패(오류 메시지에 quota)로 판단해 UNAVAILABLE로 보여 준다. 기존 기록은 자동 삭제하지 않는다. 실제 한도 초과 오류 형태는 단위 테스트로만 확인했다(실제 환경 미검증).
+- 저장 키: 채팅방마다 `savedRecaps:v1:<roomId>` → `SavedRecap[]`(`apps/extension/repositories/saved-recap-repository.ts`). 검증 실패 항목은 목록에서 빼되 지우지 않는다.
+- 복사(F-42·F-49): 제목 / 범위 · 날짜 / `[섹션 제목]` + 내용을 화면 순서로 평문으로 묶고, 항목은 `- 제목: 설명`. 빈 섹션과 내부 enum 값은 넣지 않는다(`features/recap/format-recap-text.ts`). 성공·실패는 Toast로 알린다.
 
 ## 7. 보호 정책과 우선 QA
 
@@ -398,13 +399,13 @@ Figma 아이콘: Sparkles(overview), BookOpen(narrative), Users(RELATIONSHIPS), 
 | P1       | 04    | 입력 크기                    | HTTP 본문 한도 초과 시 동작, Gemini 입력량 한도, `INPUT_TOO_LARGE` 매핑                                                        | 부분(04: body 1MB 초과·글자 수 상한 → 413 INPUT_TOO_LARGE e2e 성공. 값은 잠정 D-28, Gemini 실측 미검증)                                                                                      |
 | P1       | 04    | 취소                         | Side Panel 취소 시 `AbortController`로 결과 반영 중단                                                                          | 부분(04: 클라이언트 연결 종료 → Gemini 호출 abort·슬롯 해제 e2e 성공, 정상 요청은 중단 안 됨. Side Panel 실제 취소 미검증)                                                                   |
 | P1       | 02    | Side Panel 레이아웃          | 너비·높이 변화, 최소 폭에서 긴 제목·본문, 하단 액션 고정·본문만 스크롤                                                         | 미검증                                                                                                                                                                                       |
-| P1       | 02    | 클립보드                     | Side Panel에서 `navigator.clipboard.writeText`가 클릭 직후 동작하는지, 실패 시 안내                                            | 미검증                                                                                                                                                                                       |
+| P1       | 02    | 클립보드                     | Side Panel에서 `navigator.clipboard.writeText`가 클릭 직후 동작하는지, 실패 시 안내                                            | 성공(05: S-06·S-07 복사 후 붙여넣기 확인, 사용자 확인. 실패 Toast는 실제로 재현하지 않음)                                                                                                    |
 | P1       | 02    | 모달·Toast·키보드            | AlertDialog 포커스·ESC·바깥 클릭 = 취소, Toast 위치, Tab·화살표 탐색                                                           | 미검증                                                                                                                                                                                       |
-| P1       | 02    | 프로덕션 번들                | Mock Data·개발 도구가 프로덕션 빌드에 포함되지 않는지                                                                          | 미검증                                                                                                                                                                                       |
-| P1       | 05    | 저장소 용량                  | `storage` 권한 추가 후 chrome.storage.local 한도 초과 시 오류 형태 → 저장 불가 상태                                            | 미검증                                                                                                                                                                                       |
+| P1       | 02    | 프로덕션 번들                | Mock Data·개발 도구가 프로덕션 빌드에 포함되지 않는지                                                                          | 성공(05: 프로덕션 빌드 결과물에서 Mock 데이터·개발 도구 문자열·API 키 패턴 검색 0건)                                                                                                         |
+| P1       | 05    | 저장소 용량                  | `storage` 권한 추가 후 chrome.storage.local 한도 초과 시 오류 형태 → 저장 불가 상태                                            | 부분(05: 쓰기 오류 메시지의 quota → STORAGE_FULL 매핑은 단위 테스트. 실제 한도 초과 오류 형태는 미검증)                                                                                      |
 | P1       | 05    | 기록 접근 조건               | 같은 Chrome 프로필에서 제타 계정 전환 시 기록 노출 여부와 안전한 접근 조건                                                     | 미검증                                                                                                                                                                                       |
 | P2       | 02    | 모션 감소                    | 로딩 애니메이션 `prefers-reduced-motion` (DevTools Rendering 에뮬레이션)                                                       | 미검증                                                                                                                                                                                       |
-| P2       | 05    | 다중 창 동기화               | 여러 창의 Side Panel 간 `storage.onChanged` 반영                                                                               | 미검증                                                                                                                                                                                       |
+| P2       | 05    | 다중 창 동기화               | 여러 창의 Side Panel 간 `storage.onChanged` 반영                                                                               | 성공(05: 창 두 개에서 저장·삭제가 서로의 목록에 반영, 사용자 확인)                                                                                                                           |
 
 ## 9. 공식 기술 참고
 

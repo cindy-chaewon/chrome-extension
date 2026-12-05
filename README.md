@@ -133,17 +133,17 @@ MVP에서 제외했습니다. 전체 기능과 제외 목록은 [기능명세서
 ```text
 ┌──────────── Chrome ────────────┐
 │ Side Panel (React)             │   HTTP (host_permissions)   ┌──────────────┐        ┌────────────┐
-│  └ TanStack Query ─────────────┼────────────────────────────▶│ NestJS       │──(예정)▶│ Gemini API │
+│  └ TanStack Query ─────────────┼────────────────────────────▶│ NestJS       │───────▶│ Gemini API │
 │ Background Service Worker      │                             │ 127.0.0.1    │        └────────────┘
-│ chrome.storage.local (예정)     │                             │ API Key 보관  │
+│ chrome.storage.local           │                             │ API Key 보관  │
 └────────────────────────────────┘                             └──────────────┘
           └──────────── @previously-on/shared (Zod Schema · API Contract) ────────────┘
 ```
 
 - **Local First, Deployment Ready**: 지금은 로컬 서버로 실행합니다. 배포 주소로 바꿀 때 코드 구조는 그대로 두고 환경변수로 주소를 바꾸지만,
   그것만으로 안전한 배포가 되지는 않습니다. 공개 서버는 아래 [배포 전 체크리스트](#배포-전-체크리스트-아직-구현되지-않음)를 충족해야 합니다.
-- 선택한 대화는 생성 요청 시에만 자체 서버를 거쳐 Google Gemini로 전달됩니다(Phase 04 예정). Gemini API Key는 서버에만 둡니다.
-- 서버는 DB가 없으며 대화 원문과 생성 결과를 영구 저장하지 않습니다. 저장한 이야기는 브라우저의 chrome.storage.local에만 둡니다(예정).
+- 선택한 대화는 생성 요청 시에만 자체 서버를 거쳐 Google Gemini로 전달됩니다. Gemini API Key는 서버에만 둡니다.
+- 서버는 DB가 없으며 대화 원문과 생성 결과를 영구 저장하지 않습니다. 사용자가 저장하기를 누른 지난 이야기만 브라우저의 chrome.storage.local(`storage` 권한)에 채팅방별로 둡니다. 원본 대화는 저장하지 않습니다. 같은 Chrome 프로필을 쓰는 사람에게는 보일 수 있습니다(알려진 제한, DECISIONS D-22).
 
 ## 요구 환경
 
