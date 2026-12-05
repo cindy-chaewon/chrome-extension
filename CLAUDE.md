@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Claude Code와 협업할 때 지속적으로 지켜야 하는 규칙. 제품 기능과 동작은 `docs/product/functional-specification.md`(기능명세서 v3.0), 시각적 디자인과 화면 상태는 Figma를 기준으로 한다.
+Claude Code와 협업할 때 지속적으로 지켜야 하는 규칙. 제품 기능과 동작은 `docs/functional-specification.md`(기능명세서 v3.0), 시각적 디자인과 화면 상태는 Figma를 기준으로 한다.
 
 ## Project Overview
 
@@ -15,7 +15,7 @@ AI는 새 이야기를 창작하지 않고, 사용자가 실제로 만든 이야
   Chrome Side Panel 닫기로 제타 플레이 복귀
 - 화면: S-01 서비스 진입 · S-02 메인(만들기) · S-03 메인(저장한 이야기) · S-05 생성 진행 · S-06 새로 생성한 이야기 ·
   S-07 저장한 이야기 상세 · M-02 삭제 확인 · M-03 미저장 결과 확인. 상세는 기능명세서를 본다.
-- 전략: **Local First, Deployment Ready** — 지금은 로컬 NestJS로 실행한다. 배포 주소로 바꿔도 구조는 그대로지만, 공개 배포는 README의 보안 체크리스트를 충족한 뒤에만 한다.
+- 전략: **Local First, Deployment Ready** — 지금은 로컬 NestJS로 실행한다. 배포 주소로 바꿔도 구조는 그대로지만, 공개 배포는 보안 요건(HTTPS, API 접근 보호, 사용자별 요청량·AI 비용 제한, 운영 비밀 관리, Gemini 데이터 처리 고지·동의, CORS·응답 헤더 정리)을 충족한 뒤에만 한다. 이미 구현된 것: 요청량 제한(동시 1·분당 5), Body 1MB·입력 120,000자 제한, Timeout, 원문·결과 로그 미기록.
 
 ### MVP 제외 (임의로 다시 구현하지 않는다)
 
@@ -33,30 +33,35 @@ AI는 새 이야기를 창작하지 않고, 사용자가 실제로 만든 이야
 | 01    | Project Initialization — 초기 세팅과 공통 개발 환경 (**완료**)                                         |
 | 02    | UI Markup & Component — Figma 기반 마크업, 디자인 토큰, 공통 컴포넌트, Mock Data, 화면 상태 (**완료**) |
 | 03    | Zeta Integration & Collection — 채팅방 인식, iframe 통신, 자동 스크롤, 대화 수집·검증 (**완료**)       |
-| 04    | Gemini & Server Integration — 생성 API, Gemini 연동, 프롬프트, 구조화 응답 검증 (다음)                 |
-| 05    | Feature Integration — 실제 데이터 연결, 생성 상태, 복사, 조건부 로컬 저장·조회·삭제                    |
-| 06    | QA & UI Refinement — 실제 환경 테스트, 오류·예외 처리, 디자인 보완                                     |
-| 07    | Submission — 최종 README, 설치·실행 방법, 프로덕션 빌드, 시연 자료                                     |
+| 04    | Gemini & Server Integration — 생성 API, Gemini 연동, 프롬프트, 구조화 응답 검증 (**완료**)             |
+| 05    | Feature Integration — 실제 데이터 연결, 생성 상태, 복사, 조건부 로컬 저장·조회·삭제 (**완료**)         |
+| 06    | QA & UI Refinement — 실제 환경 테스트, 오류·예외 처리, 디자인 보완 (**완료**)                          |
+| 07    | Submission — 최종 README, 설치·실행 방법, 프로덕션 빌드, 시연 자료 (진행 중, v1.0.0)                   |
 
 서버 배포는 핵심 기능 구현 이후 필요할 때 별도로 진행한다. 사용자가 요청하기 전에는 다음 Phase 작업을 시작하지 않는다.
 
 ### Architecture
 
-```
-apps/extension  (WXT + React, Side Panel, Background SW)  ──HTTP──▶  apps/server (NestJS)  ──▶  Gemini API
-        │                                                                 │
-        └──────────────── packages/shared (Zod Schema + 타입, API Contract) ─┘
+```text
+제타 탭 ─ zeta-page content script (채팅방 경로·iframe runId)
+       └ 채팅 iframe(frame.pingpong.ai) ─ chat-frame content script (인식·자동 스크롤 수집)
+                    ▲ tabs.sendMessage / Port (직접 통신, D-25)
+apps/extension  Side Panel (WXT + React)  ──HTTP──▶  apps/server (NestJS)  ──▶  Gemini API
+        │                                                  │
+        └──────── packages/shared (Zod Schema + 타입, API Contract) ─┘
 저장한 이야기: chrome.storage.local (Extension 안에서만)
 ```
 
 - Extension: UI, 채팅방 인식, iframe DOM 수집, 범위 선택, API 호출, 결과 렌더링, chrome.storage.local
+- Side Panel은 content script와 직접 통신한다. Background Service Worker는 아이콘 클릭 시 Side Panel을 여는 설정만 한다(D-25).
 - Server: 요청 검증, Gemini API Key 관리, 프롬프트, Gemini 호출, 응답 검증, 요청량/입력 크기 제한. **DB 없음, 원문/결과 영구 저장 없음**
 - Shared: Zod Schema와 `z.infer` 타입만. 브라우저 API·NestJS 의존성·환경변수·비밀정보 금지
 
 ### Tech Stack
 
-pnpm workspace + Turborepo · WXT(Vite) + React 19 + TypeScript 6.0 · Tailwind CSS v4 + shadcn/ui(radix) + CVA ·
-TanStack Query · NestJS 12 (ESM) + Vitest · Zod 4 · Biome 2.6 (lint+format). 버전과 선택 이유: `docs/development/DECISIONS.md`.
+pnpm workspace + Turborepo · WXT 0.21(Vite) + React 19 + TypeScript 6.0 · Tailwind CSS v4 + shadcn/ui(radix) + CVA ·
+Lucide React · Sonner(Toast) · React DayPicker(달력) · TanStack Query 5 · NestJS 12 (ESM, Express) · `@google/genai`(Gemini) ·
+Zod 4 · Vitest 4(happy-dom, Supertest) · Biome 2.6 (lint+format) + husky. 버전과 선택 이유: `docs/development/DECISIONS.md`.
 
 사용하지 않음: Next.js, CSS-in-JS, ESLint/Prettier, IndexedDB, ORM/DB, 인증 라이브러리, 전역 상태 라이브러리.
 새 라이브러리는 기존 스택으로 해결할 수 없는 이유를 먼저 검토한다.
@@ -77,6 +82,7 @@ pnpm validate           # check → typecheck → test → build (실패 시 non
 ## Codebase Conventions
 
 - **Server는 ESM**: 상대 import는 `.js` 확장자로 끝난다 (`./health.service.js`). `__dirname` 대신 `import.meta.dirname`. 테스트는 Vitest (`vi.fn()`).
+- 테스트는 세 패키지 모두 Vitest다: extension(`*.test.ts`, DOM 파싱 테스트는 happy-dom), shared(`*.test.ts`), server(`*.spec.ts`, e2e는 `test/`·Supertest). 자동 테스트는 실제 Gemini를 호출하지 않는다. 실제 호출 평가(`apps/server/scripts/eval-recap.eval.ts`, `pnpm --filter @previously-on/server eval:recap`)는 수동으로만 실행한다.
 - **NestJS DI 클래스는 값 import**. `import type { SomeService }`로 바꾸면 데코레이터 메타데이터가 사라져 DI가 런타임에 깨진다.
   Biome `useImportType`은 이 문제 때문에 `apps/server/**`에서 꺼져 있다. `health.controller.spec.ts`의 DI 테스트가 회귀를 잡는다.
 - Extension은 WXT auto-import를 끈 상태(`imports: false`)다. `browser`는 `wxt/browser`에서, `defineBackground` 등은 `wxt/utils/*`에서 명시적으로 import한다.
@@ -114,7 +120,7 @@ pnpm validate           # check → typecheck → test → build (실패 시 non
 
 - 제타 내부 API 호출 금지. 인증 토큰, 쿠키, 로그인 정보 수집·사용 금지. **DOM 기반 수집만** 한다.
 - 사용자가 생성을 요청했을 때만, 선택한 현재 채팅방과 범위의 대화를 수집한다. 백그라운드 자동 수집이나 여러 채팅방 일괄 수집은 하지 않는다. 채팅방 인식 단계에서는 인식에 필요한 정보만 읽는다.
-- 익스텐션의 자동 스크롤 수집을 구현하고 활성화한다. 과제 범위에서는 기술적으로 가능하면 구현하며, 이용정책 확인은 실제 배포 전에 다시 검토한다(DECISIONS D-24). 기술적 안정성은 Phase 03 실제 연동에서 검증한다.
+- 익스텐션의 자동 스크롤 수집을 구현하고 활성화한다. 과제 범위에서는 기술적으로 가능하면 구현하며, 이용정책 확인은 실제 배포 전에 다시 검토한다(DECISIONS D-24). 기술적 안정성은 Phase 03·06 실제 제타에서 검증했다(기술 명세 §8).
 - 수집 완료·실패·취소 시, 같은 채팅방과 iframe이면 가능한 범위에서 원래 스크롤 위치로 복원한다.
 - 메시지 순서는 실제 DOM과 검증된 대화 순서를 따른다.
 - **COMPLETE 상태에서만 AI 생성을 요청한다**. INCOMPLETE/UNKNOWN 상태에서는 부분 요약을 만들지 않는다.
