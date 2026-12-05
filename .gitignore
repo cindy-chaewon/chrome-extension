@@ -18,6 +18,9 @@ stats.html
 stats-*.json
 
 
+# 본인 테스트 방 평가 입력 (로컬 전용, D-27)
+apps/server/eval-local/
+
 # Turborepo local cache
 .turbo/
 
