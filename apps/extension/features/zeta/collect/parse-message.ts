@@ -12,6 +12,9 @@ import { type MessageTime, messageTimeFromKey, parseMessageKey } from './message
  * - 화자: 말풍선에서 위로 올라가며 처음 만나는 `span.caption1`. 리롤 메시지 아래 버튼 줄에도
  *   `caption1`이 있어서 행 전체에서 찾지 않는다.
  * - 리롤: 행 안에 `.swiper`가 있으면 `.swiper-slide-active`만 읽는다(다음 슬라이드에는 로딩 표시만 있음).
+ * - 그림 메시지: 말풍선(`.chat`) 없이 이미지만 있고 글자가 없는 행(플롯 도입부 그림, 2026-12-05 콘솔 확인:
+ *   `button > img.rounded-12`). 이야기 글이 아니므로 `imageOnly`로 표시하고 대화에서 뺀다(DECISIONS D-32).
+ *   글자·말풍선·아바타가 하나라도 있으면 그림 메시지로 보지 않는다.
  *
  * 확실히 읽지 못한 부분이 있으면 `hasUnparsedContent`로 표시하고, 추측으로 채우지 않는다.
  */
@@ -23,6 +26,8 @@ export type ParsedMessageRow = {
   time: MessageTime;
   blocks: MessageBlock[];
   hasUnparsedContent: boolean;
+  /** 글자 없이 이미지만 있는 행. 이야기 글이 아니라 판정·서버 입력에서 뺀다 */
+  imageOnly?: boolean;
 };
 
 /** 수집기가 검증한 대화 순서(0부터)를 붙인 메시지. 메모리에만 둔다 */
@@ -57,12 +62,18 @@ export function parseMessageRow(
   };
 }
 
-function readRowContent(row: HTMLElement): Pick<ParsedMessageRow, 'blocks' | 'hasUnparsedContent'> {
+function readRowContent(
+  row: HTMLElement,
+): Pick<ParsedMessageRow, 'blocks' | 'hasUnparsedContent' | 'imageOnly'> {
   const root = contentRoot(row);
   if (!root) return { blocks: [], hasUnparsedContent: true };
 
   const chats = [...root.querySelectorAll<HTMLElement>(CHAT_SELECTOR)];
-  if (chats.length === 0) return { blocks: [], hasUnparsedContent: true };
+  if (chats.length === 0) {
+    return isImageOnly(root)
+      ? { blocks: [], hasUnparsedContent: false, imageOnly: true }
+      : { blocks: [], hasUnparsedContent: true };
+  }
 
   let hasUnparsedContent = false;
   const blocks: MessageBlock[] = [];
@@ -78,6 +89,12 @@ function readRowContent(row: HTMLElement): Pick<ParsedMessageRow, 'blocks' | 'ha
     blocks.push({ role, speaker, paragraphs: parsed.paragraphs });
   }
   return { blocks, hasUnparsedContent };
+}
+
+/** 말풍선이 없는 행 중 그림 메시지인지: 이미지가 있고, 아바타와 글자가 없다 */
+function isImageOnly(root: HTMLElement): boolean {
+  if (!root.querySelector('img') || root.querySelector(AVATAR_SELECTOR)) return false;
+  return normalizeInline(root.textContent ?? '') === '';
 }
 
 function readRole(chat: HTMLElement, root: HTMLElement, speaker: string | null): MessageRole {

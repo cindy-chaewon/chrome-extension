@@ -172,6 +172,35 @@ describe('parseMessageRow', () => {
     expect(imageOnly?.hasUnparsedContent).toBe(true);
   });
 
+  it('말풍선 없이 이미지만 있는 행(플롯 도입부 그림)은 imageOnly이고 읽지 못한 부분이 아니다', () => {
+    // 2026-12-05 콘솔: index 1 = div > div.mx-auto > button > img.rounded-12, 글자 0
+    const parsed = parseMessageRow(
+      row(`
+        <div class="relative flex flex-col">
+          <div class="mx-auto py-2">
+            <button class="block border-0 bg-transparent p-0"><img class="size-full rounded-12 object-contain" alt="" /></button>
+          </div>
+        </div>`),
+      NOW,
+    );
+    expect(parsed?.blocks).toEqual([]);
+    expect(parsed?.hasUnparsedContent).toBe(false);
+    expect(parsed?.imageOnly).toBe(true);
+  });
+
+  it('말풍선이 없어도 글자나 아바타가 있으면 그림 메시지로 보지 않는다', () => {
+    const withText = parseMessageRow(row('<div><img alt="" /><span>설명</span></div>'), NOW);
+    expect(withText?.imageOnly).toBeUndefined();
+    expect(withText?.hasUnparsedContent).toBe(true);
+
+    const withAvatar = parseMessageRow(
+      row('<div><img class="rounded-full" alt="" /><img alt="" /></div>'),
+      NOW,
+    );
+    expect(withAvatar?.imageOnly).toBeUndefined();
+    expect(withAvatar?.hasUnparsedContent).toBe(true);
+  });
+
   it('글과 이미지가 함께 있으면 글은 읽고 hasUnparsedContent로 표시한다', () => {
     const parsed = parseMessageRow(
       row(characterBubble('캐릭터A', '<p>대사.</p><img alt="" />')),

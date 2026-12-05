@@ -12,6 +12,7 @@ import { customRangeBounds, filterByRange } from './range-filter';
  * - COMPLETE여도 범위 안 메시지가 없으면 생성하지 않는다(NO_MESSAGES / NO_MESSAGES_IN_RANGE).
  * - 스크롤 정지·시간 초과·메시지 수만으로는 COMPLETE가 되지 않는다(수집기가 시작 경계를 MISSING으로 둔다).
  * - 화자·문단 종류가 UNKNOWN인 것은 본문이 보존되므로 허용한다. 본문을 읽지 못한 부분(hasUnparsedContent)은 막는다.
+ * - 글자 없는 그림 메시지(imageOnly)는 이야기 글이 아니므로 범위 안 메시지에서 뺀다(DECISIONS D-32).
  */
 
 export type CollectionVerdict = 'COMPLETE' | 'INCOMPLETE' | 'UNKNOWN';
@@ -38,7 +39,8 @@ export function judgeCollection(
   range: RequestedRange,
 ): CollectionJudgement {
   const filtered = filterByRange(outcome.messages, range);
-  const messages = filtered.status === 'OK' ? filtered.messages : [];
+  const messages =
+    filtered.status === 'OK' ? filtered.messages.filter((message) => !message.imageOnly) : [];
 
   const evidence: CollectionJudgement['evidence'] = {
     startBoundary: outcome.evidence.startBoundary,

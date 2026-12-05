@@ -60,7 +60,8 @@ export function ParseResult({ result }: { result: DebugVisibleMessages }) {
       <p role="status">
         메시지 {result.rows.length}개 · 건너뛴 행 {result.skippedRows} · 시각 복원{' '}
         {result.rows.filter((row) => row.time.status === 'OK').length}/{result.rows.length} · 읽지
-        못한 부분 있음 {result.rows.filter((row) => row.hasUnparsedContent).length}
+        못한 부분 있음 {result.rows.filter((row) => row.hasUnparsedContent).length} · 그림 메시지{' '}
+        {result.rows.filter((row) => row.imageOnly).length}
         <br />
         역할: {count(blocks.map((block) => block.role)) || '없음'}
         <br />
@@ -79,6 +80,7 @@ export function ParseResult({ result }: { result: DebugVisibleMessages }) {
                 ? kstTime.format(row.time.epochMs)
                 : `시각 ${row.time.reason}`}
               {row.hasUnparsedContent && ' · 읽지 못한 부분 있음'}
+              {row.imageOnly && ' · 그림 메시지(생성에서 제외)'}
             </p>
             {row.blocks.map((block, blockIndex) => (
               // biome-ignore lint/suspicious/noArrayIndexKey: 순서가 바뀌지 않는 읽기 전용 목록

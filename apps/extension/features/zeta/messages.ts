@@ -90,6 +90,7 @@ export const ParsedMessageRowSchema = z.object({
   ]),
   blocks: z.array(MessageBlockSchema),
   hasUnparsedContent: z.boolean(),
+  imageOnly: z.boolean().optional(),
 });
 
 /** 개발 빌드 전용 DEBUG_PARSE_VISIBLE_MESSAGES 응답. 메모리에서 화면 확인에만 쓰고 저장·전송하지 않는다 */

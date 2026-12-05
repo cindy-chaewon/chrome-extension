@@ -106,6 +106,19 @@ describe('judgeCollection', () => {
     );
   });
 
+  it('그림 메시지(imageOnly)는 범위 안 메시지에서 빼고 COMPLETE로 판정한다', () => {
+    const image = message(1, '2026-12-04T14:59:59.999Z', { blocks: [], imageOnly: true });
+    const judgement = judgeCollection(outcome({ messages: [image, ...all.slice(1)] }), ALL);
+    expect(judgement.verdict).toBe('COMPLETE');
+    expect(judgement.messages.some((m) => m.imageOnly)).toBe(false);
+    expect(judgement.messages).toHaveLength(all.length - 1);
+  });
+
+  it('그림 메시지뿐이면 생성할 메시지가 없다 (NO_MESSAGES)', () => {
+    const image = message(1, '2026-12-05T01:00:00.000Z', { blocks: [], imageOnly: true });
+    expect(judgeCollection(outcome({ messages: [image] }), ALL).error).toBe('NO_MESSAGES');
+  });
+
   it('같은 메시지 내용이 바뀌었거나 날짜를 판단할 수 없으면 UNKNOWN → COMPLETENESS_UNKNOWN', () => {
     expect(judgeCollection(outcome({ contentChanged: true }), ALL).error).toBe(
       'COMPLETENESS_UNKNOWN',
