@@ -30,7 +30,8 @@ export default defineConfig({
     action: {
       default_title: 'PREVIOUSLY ON 열기',
     },
-    permissions: ['sidePanel'],
+    // storage: 저장한 이야기 (chrome.storage.local, DECISIONS D-11 · D-29). unlimitedStorage는 넣지 않는다.
+    permissions: ['sidePanel', 'storage'],
     // 제타 페이지와 채팅 iframe (2026-12-05 콘솔 확인). 제타 탭의 URL 읽기와 Content Script 통신에 쓴다.
     // tabs 권한은 넣지 않는다: 다른 사이트의 탭 URL은 보이지 않고, 보이지 않으면 '제타가 아님'으로 본다.
     // API 서버 origin은 아래 build:manifestGenerated hook에서 추가한다.
