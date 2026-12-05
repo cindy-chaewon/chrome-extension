@@ -20,7 +20,7 @@ import { SaveUnavailableBanner } from '@/features/recap/save-unavailable-banner'
 import { SavedRecapListView } from '@/features/saved/saved-recap-list-view';
 import type { Screen } from './screen';
 
-/** 화면에서 일어나는 사용자 동작. 실제 동작 연결은 Phase 03·05에서 한다. */
+/** 화면에서 일어나는 사용자 동작. 실제 동작은 LiveApp(Phase 05), 개발용 미리보기는 DevScreenPreview가 연결한다. */
 export interface ScreenActions {
   back: () => void;
   retryRoomDetection: () => void;
