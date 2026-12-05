@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { HIGHLIGHT_ICONS, NARRATIVE_ICON, OVERVIEW_ICON, UNFINISHED_ICON } from './highlight-icons';
 import { formatMonthDay, formatRecapRange } from './recap-format';
+import { RECAP_SECTION_TITLES } from './recap-section-titles';
 
 interface RecapContentViewProps {
   recap: GeneratedRecap;
@@ -31,14 +32,14 @@ export function RecapContentView({ recap, dateLabel }: RecapContentViewProps) {
       </header>
 
       <section className="flex flex-col gap-3">
-        <SectionTitle icon={OVERVIEW_ICON}>한눈에 보는 지난 이야기</SectionTitle>
+        <SectionTitle icon={OVERVIEW_ICON}>{RECAP_SECTION_TITLES.overview}</SectionTitle>
         <blockquote className="rounded-sm border-l-3 border-primary bg-card p-4 text-body-reading text-foreground">
           {content.overview}
         </blockquote>
       </section>
 
       <section className="flex flex-col gap-4">
-        <SectionTitle icon={NARRATIVE_ICON}>우리의 지난 이야기</SectionTitle>
+        <SectionTitle icon={NARRATIVE_ICON}>{RECAP_SECTION_TITLES.narrative}</SectionTitle>
         {content.narrative.map((paragraph, index) => (
           // 문단은 순서가 고정된 불변 데이터라 순서를 key로 쓴다.
           // biome-ignore lint/suspicious/noArrayIndexKey: 불변 스냅샷의 문단 순서
@@ -53,7 +54,7 @@ export function RecapContentView({ recap, dateLabel }: RecapContentViewProps) {
       ))}
 
       {content.unfinishedStories.length > 0 && (
-        <SectionCard icon={UNFINISHED_ICON} title="아직 끝나지 않은 이야기">
+        <SectionCard icon={UNFINISHED_ICON} title={RECAP_SECTION_TITLES.unfinished}>
           <ItemList
             items={content.unfinishedStories}
             marker={

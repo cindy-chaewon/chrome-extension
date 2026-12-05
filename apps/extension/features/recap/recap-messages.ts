@@ -4,10 +4,14 @@ import type { SaveState } from './recap-states';
 export const RECAP_TOAST = {
   /** Figma S-06-B */
   saved: '지난 이야기를 저장했어요.',
-  /** Figma에 문구 없음 — 임시 문구, 사용자 확인 필요 */
+  /** Figma에 문구 없음 — 저장·삭제 Toast와 같은 말투로 정함 (사용자 확인, DECISIONS D-29) */
   copied: '지난 이야기를 복사했어요.',
+  /** 클립보드 쓰기 실패 (사용자 확인, D-29) */
+  copyFailed: '복사하지 못했어요. 다시 시도해 주세요.',
   /** Figma M-02 노트 */
   deleted: '지난 이야기를 삭제했어요.',
+  /** 삭제 실패 (Figma에 문구 없음, 같은 말투) */
+  deleteFailed: '삭제하지 못했어요. 다시 시도해 주세요.',
 } as const;
 
 type UnavailableReason = Extract<SaveState, { status: 'UNAVAILABLE' }>['reason'];
