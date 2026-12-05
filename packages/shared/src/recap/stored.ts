@@ -45,9 +45,10 @@ export const GeneratedRecapSchema = z
     }
   });
 
+/** 저장 시각은 생성 시각과 같거나 이후다. ISO 표기(밀리초 유무)가 달라도 시각 값으로 비교한다 */
 export const SavedRecapSchema = GeneratedRecapSchema.and(
   z.object({ savedAt: z.iso.datetime() }),
-).refine((recap) => recap.savedAt >= recap.createdAt, {
+).refine((recap) => Date.parse(recap.savedAt) >= Date.parse(recap.createdAt), {
   path: ['savedAt'],
   message: '저장 시각은 생성 시각과 같거나 이후여야 합니다.',
 });

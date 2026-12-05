@@ -111,6 +111,19 @@ describe('SavedRecapSchema', () => {
     ).toBe(false);
   });
 
+  it('밀리초 표기가 달라도 시각 값으로 비교한다', () => {
+    // createdAt '...01:00:00Z'보다 0.5초 늦지만 문자열로 비교하면 '.' < 'Z'라 이르다고 잘못 판단된다
+    expect(
+      SavedRecapSchema.safeParse({ ...generated, savedAt: '2026-12-02T01:00:00.500Z' }).success,
+    ).toBe(true);
+    expect(
+      SavedRecapSchema.safeParse({ ...generated, savedAt: '2026-12-02T01:00:00.000Z' }).success,
+    ).toBe(true);
+    expect(
+      SavedRecapSchema.safeParse({ ...generated, savedAt: '2026-12-02T00:59:59.999Z' }).success,
+    ).toBe(false);
+  });
+
   it('저장된 콘텐츠가 규칙을 어기면 거부한다', () => {
     expect(
       SavedRecapSchema.safeParse({
