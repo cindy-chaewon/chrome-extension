@@ -106,6 +106,33 @@ describe('generateRecap', () => {
     await expect(pending).rejects.not.toBeInstanceOf(GenerateRecapError);
   });
 
+  it('응답 본문을 읽는 중 시간 제한이 지나면 INVALID_AI_RESPONSE가 아니라 PROVIDER_TIMEOUT (CLIENT)', async () => {
+    const timeout = new AbortController();
+    vi.spyOn(AbortSignal, 'timeout').mockReturnValue(timeout.signal);
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        async () =>
+          ({
+            ok: true,
+            status: 200,
+            json: async () => {
+              timeout.abort(new DOMException('timed out', 'TimeoutError'));
+              throw new DOMException('aborted', 'AbortError');
+            },
+          }) as unknown as Response,
+      ),
+    );
+    try {
+      expect(await failure(generateRecap(request))).toEqual({
+        code: 'PROVIDER_TIMEOUT',
+        source: 'CLIENT',
+      });
+    } finally {
+      vi.restoreAllMocks();
+    }
+  });
+
   it('입력이 상한을 넘으면 보내지 않고 INPUT_TOO_LARGE (COLLECTION)', async () => {
     const fetchMock = vi.fn();
     vi.stubGlobal('fetch', fetchMock);

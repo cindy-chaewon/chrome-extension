@@ -91,6 +91,11 @@ export async function generateRecap(
   }
 
   const body: unknown = await response.json().catch(() => undefined);
+  // 본문을 읽는 도중 취소되거나 시간이 다 되면, 응답 형식 오류가 아니라 취소·시간 초과로 본다
+  if (signal?.aborted) throw signal.reason;
+  if (timeout.aborted) {
+    throw new GenerateRecapError({ code: 'PROVIDER_TIMEOUT', source: 'CLIENT' });
+  }
   if (!response.ok) {
     const parsed = RecapErrorResponseSchema.safeParse(body);
     throw new GenerateRecapError({

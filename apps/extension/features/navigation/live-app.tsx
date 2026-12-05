@@ -174,9 +174,12 @@ export function LiveApp() {
     }
   };
 
+  /** 삭제 확인을 연달아 눌러도 한 번만 처리한다 (Toast 중복 방지) */
+  const deleting = useRef(false);
   const deleteSaved = async () => {
-    if (activeFlow?.id !== 'SAVED_DETAIL') return;
+    if (activeFlow?.id !== 'SAVED_DETAIL' || deleting.current) return;
     const { recap } = activeFlow;
+    deleting.current = true;
     try {
       await remove({ roomId: recap.roomId, id: recap.id });
       updateFlowFor(recap.id, () => null);
@@ -185,6 +188,8 @@ export function LiveApp() {
     } catch {
       updateFlowFor(recap.id, (current) => ({ ...current, dialog: null }) as Flow);
       showToast(RECAP_TOAST.deleteFailed, 'error');
+    } finally {
+      deleting.current = false;
     }
   };
 
@@ -222,7 +227,8 @@ export function LiveApp() {
         retryLoadSavedRecaps: saved.refetch,
 
         startGeneration: (range) => {
-          if (!roomId) return;
+          // 생성 버튼을 연달아 눌러도 수집·생성을 한 번만 시작한다
+          if (!roomId || job.current) return;
           updateHome(roomId, { rangeError: null });
           runGeneration(range, roomId);
         },
