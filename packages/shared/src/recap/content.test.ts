@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   HIGHLIGHT_TYPES,
   HighlightSchema,
+  RECAP_TEXT_MAX_LENGTH,
   type RecapContent,
   RecapContentSchema,
 } from './content.js';
@@ -90,8 +91,34 @@ describe('RecapContentSchema', () => {
     },
   );
 
-  it('문단은 2~5개다', () => {
-    expect(parse({ narrative: ['하나'] }).success).toBe(false);
+  it('결과 문자열은 최대 길이까지만 허용한다', () => {
+    const L = RECAP_TEXT_MAX_LENGTH;
+    expect(parse({ episodeTitle: '가'.repeat(L.episodeTitle) }).success).toBe(true);
+    expect(parse({ episodeTitle: '가'.repeat(L.episodeTitle + 1) }).success).toBe(false);
+    expect(parse({ overview: '가'.repeat(L.overview + 1) }).success).toBe(false);
+    expect(parse({ narrative: ['가'.repeat(L.narrativeParagraph)] }).success).toBe(true);
+    expect(parse({ narrative: ['가'.repeat(L.narrativeParagraph + 1)] }).success).toBe(false);
+    expect(
+      parse({ unfinishedStories: [{ title: '가'.repeat(L.itemTitle + 1), description: '설명' }] })
+        .success,
+    ).toBe(false);
+    expect(
+      parse({
+        unfinishedStories: [{ title: '제목', description: '가'.repeat(L.itemDescription + 1) }],
+      }).success,
+    ).toBe(false);
+    expect(
+      HighlightSchema.safeParse({
+        type: 'CLUES',
+        title: '가'.repeat(L.highlightTitle + 1),
+        items: [item],
+      }).success,
+    ).toBe(false);
+  });
+
+  it('문단은 1~5개다', () => {
+    expect(parse({ narrative: [] }).success).toBe(false);
+    expect(parse({ narrative: ['하나'] }).success).toBe(true);
     expect(parse({ narrative: ['1', '2', '3', '4', '5'] }).success).toBe(true);
     expect(parse({ narrative: ['1', '2', '3', '4', '5', '6'] }).success).toBe(false);
   });

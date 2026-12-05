@@ -118,7 +118,7 @@ describe('GenerateRecapResponseSchema', () => {
   it('콘텐츠가 규칙을 어기면 거부한다', () => {
     expect(
       GenerateRecapResponseSchema.safeParse({
-        content: { ...content, narrative: ['한 문단만'] },
+        content: { ...content, narrative: [] },
         createdAt: '2026-12-04T03:00:00Z',
       }).success,
     ).toBe(false);
