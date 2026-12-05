@@ -9,7 +9,7 @@ import { GoogleGenAI, ThinkingLevel } from '@google/genai';
  * - 모델에 도구·검색을 주지 않고, 기본 안전 설정을 바꾸지 않는다.
  */
 
-/** 생성 설정 (잠정값: Phase 04 실측 후 DECISIONS D-28에서 확정) */
+/** 생성 설정 (Phase 04 실측으로 확정, 근거는 DECISIONS D-28) */
 export const GEMINI_GENERATION_SETTINGS = {
   /**
    * 출력 토큰 상한. thinking 모델은 생각 토큰도 이 예산을 함께 쓴다.
