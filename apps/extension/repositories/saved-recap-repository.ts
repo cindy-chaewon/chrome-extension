@@ -110,10 +110,13 @@ export function createSavedRecapRepository(
         const { raw, valid } = await read(generated.roomId);
         const existing = valid.find((item) => item.id === generated.id);
         if (existing) return existing;
-        // SavedRecapSchema는 savedAt >= createdAt을 문자열로 비교한다. 기기 시계가 서버 생성 시각보다
-        // 이르거나 표기가 달라 이 조건을 못 맞추면 생성 시각을 저장 시각으로 쓴다
-        let savedAt = now().toISOString();
-        if (savedAt < generated.createdAt) savedAt = generated.createdAt;
+        // 기기 시계가 서버 생성 시각보다 이르면(시계 차이) 생성 시각을 저장 시각으로 쓴다.
+        // 그대로 두면 SavedRecapSchema(저장 시각 ≥ 생성 시각)에 걸려 저장이 실패한다
+        const nowDate = now();
+        const savedAt =
+          nowDate.getTime() < Date.parse(generated.createdAt)
+            ? generated.createdAt
+            : nowDate.toISOString();
         const saved = SavedRecapSchema.parse({ ...generated, savedAt });
         // 읽지 못한 항목(다른 버전·손상)은 지우지 않고 그대로 둔다. 목록에는 보이지 않는다
         await write(generated.roomId, [saved, ...raw]);
