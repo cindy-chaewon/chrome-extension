@@ -196,3 +196,18 @@
 body {
   @apply font-sans text-body-md;
 }
+
+/*
+ * 동작 줄이기 설정이면 전환·회전 같은 CSS 애니메이션을 사실상 끈다 (로딩 일러스트는 컴포넌트 안에서 따로 처리).
+ * 레이어 밖 규칙은 레이어 안의 Tailwind 유틸리티(animate-*, transition-*)보다 우선하므로 !important 없이 덮어쓴다.
+ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms;
+    animation-iteration-count: 1;
+    transition-duration: 0.01ms;
+    scroll-behavior: auto;
+  }
+}
