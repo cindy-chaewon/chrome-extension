@@ -4,7 +4,7 @@ import type { NestExpressApplication } from '@nestjs/platform-express';
  * HTTP JSON body 한도. Express 기본값(100KB)은 긴 대화에서 먼저 막히므로 명시한다.
  * 실측 약 760B/메시지(45개 = 34KB) 기준으로 1MB는 약 1,300개 메시지다.
  * 대화 글자 수 상한(MAX_RECAP_INPUT_CHARS)이 실제 입력량을 제한하고, 이 값은 그보다 넉넉한 HTTP 계층 상한이다.
- * 잠정값: Phase 04 실측 후 DECISIONS D-28에서 확정한다. 넘으면 413 → INPUT_TOO_LARGE.
+ * Phase 04 실측으로 확정(DECISIONS D-28). 넘으면 413 → INPUT_TOO_LARGE.
  */
 export const JSON_BODY_LIMIT = '1mb';
 

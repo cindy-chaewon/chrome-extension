@@ -5,7 +5,7 @@ import { NonBlankStringSchema } from './text.js';
 
 /**
  * POST /api/recaps/generate 계약 (기술 명세 §4·§5).
- * Gemini에 넘기는 JSON Schema는 이 Zod와 조건이 다를 수 있으며(Phase 04에서 검증),
+ * Gemini에 넘기는 JSON Schema는 이 Zod와 조건이 다를 수 있으며(지원 키워드만 남김, 서버 gemini-response-schema.ts),
  * 서버는 Gemini 응답을 반드시 RecapContentSchema로 다시 검증한다.
  */
 

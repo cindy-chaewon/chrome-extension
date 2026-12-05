@@ -30,7 +30,7 @@ type Outcome =
 
 /**
  * 개발 빌드 전용 (Phase 04-5): 수집 결과(READY)를 실제 서버 → Gemini로 보내고, 결과를 S-06과 같은
- * `RecapContentView`로 렌더링한다. 실제 S-02 → S-05 → S-06 연결은 Phase 05에서 한다.
+ * `RecapContentView`로 렌더링한다. 실제 화면 흐름(S-02 → S-05 → S-06)은 `LiveApp`이 맡는다.
  * - 본인이 만든 가상 플롯 테스트 대화에만 쓴다(DECISIONS D-27). 결과는 이 화면 메모리에만 두고 저장하지 않는다.
  * - 자동 재시도 없음(QueryClient mutations retry 0). 버튼을 눌렀을 때만 요청한다.
  */
