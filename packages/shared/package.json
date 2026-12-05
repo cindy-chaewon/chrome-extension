@@ -1,6 +1,6 @@
 {
   "name": "@previously-on/shared",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Extension과 Server가 공유하는 타입, Zod Schema, API Contract",
   "type": "module",

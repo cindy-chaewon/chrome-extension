@@ -1,5 +1,6 @@
 {
   "name": "previously-on",
+  "version": "1.0.0",
   "private": true,
   "description": "PREVIOUSLY ON — 내가 만들어 온 이야기를 다시 만나다.",
   "packageManager": "pnpm@9.4.0",
