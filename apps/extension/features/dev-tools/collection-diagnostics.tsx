@@ -1,8 +1,10 @@
 import { getKstToday, type RequestedRange } from '@previously-on/shared';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { connectionKey } from '@/features/zeta/collect/collection-session';
 import { useActiveRoom } from '@/hooks/use-active-room';
 import { useCollectionSession } from '@/hooks/use-collection-session';
+import { RecapGenerationCheck } from './recap-generation-check';
 import { ParseResult } from './visible-messages-check';
 
 /**
@@ -10,7 +12,7 @@ import { ParseResult } from './visible-messages-check';
  * 실제 앱처럼 현재 탭의 채팅방을 따라가며(useActiveRoom) 수집 세션을 돌린다(useCollectionSession).
  * 수집 중 탭·채팅방을 바꾸면 세션이 무효화되는지(CONTEXT_CHANGED) 확인할 수 있다.
  * 시작일을 비우면 전체, 넣으면 직접 날짜(종료일을 비우면 KST 오늘).
- * 결과는 이 화면 메모리에만 두고 저장·전송하지 않는다(서버 요청을 만들기만 하고 보내지 않는다).
+ * 결과는 이 화면 메모리에만 두고 저장하지 않는다. 서버로 보내는 것은 "Gemini로 생성"을 눌렀을 때만이다(Phase 04, D-27).
  */
 const kstTime = new Intl.DateTimeFormat('ko-KR', {
   timeZone: 'Asia/Seoul',
@@ -130,12 +132,26 @@ export function CollectionDiagnostics() {
               <dd>
                 메시지 {result.request.messages.length}개 ·{' '}
                 {new Blob([JSON.stringify(result.request)]).size.toLocaleString()} bytes · 포함 기간{' '}
-                {formatIso(result.coveredPeriod.startAt)} ~ {formatIso(result.coveredPeriod.endAt)}{' '}
-                (보내지 않음)
+                {formatIso(result.coveredPeriod.startAt)} ~ {formatIso(
+                  result.coveredPeriod.endAt,
+                )}{' '}
               </dd>
             </>
           )}
         </dl>
+      )}
+
+      {result?.status === 'READY' && room.status === 'READY' && state.status === 'FINISHED' && (
+        <RecapGenerationCheck
+          // 수집 결과가 바뀌면 새로 그려 이전 생성 결과를 버린다
+          key={`${connectionKey(connection)}|${result.judgement.messages.length}|${result.coveredPeriod.endAt}`}
+          sessionKey={connectionKey(connection)}
+          roomId={room.roomId}
+          plotTitle={room.plotTitle}
+          range={state.range}
+          request={result.request}
+          coveredPeriod={result.coveredPeriod}
+        />
       )}
 
       {judgement && (
